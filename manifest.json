@@ -1,10 +1,10 @@
 {
-  "id": "/warjish-app/",
+  "id": "/",
   "name": "The Warjish Constitution",
   "short_name": "Warjish",
   "description": "Official Warjish Charter, Live Fine Standings & Application",
-  "start_url": "/warjish-app/index.html",
-  "scope": "/warjish-app/",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b0d10",

@@ -94,6 +94,24 @@
       margin-bottom: 1.35rem;
     }
 
+        .entry-select {
+      width: 100%;
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.78rem 0.9rem;
+      font-size: 0.92rem;
+      font-family: inherit;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    .entry-select:focus {
+      border-color: var(--gold);
+    }
+
+
     .entry-btn {
       background: var(--accent);
       color: #fff;
@@ -1005,7 +1023,28 @@
 <body>
 
   <!-- Welcome Tap Splash (Unlocks Browser Audio Policy on First Tap) -->
-  <div class="entry-gate" id="entryGate" onclick="enterSiteWithAnthem()">
+    <!-- Welcome Tap Splash (Unlocks Audio + Remembers Member for Visitor Logs) -->
+  <div class="entry-gate" id="entryGate">
+    <div class="entry-gate-card">
+      <h2>The Warjish Constitution</h2>
+      <p>Official Charter &amp; Live Fine Standings</p>
+      <select id="memberIdentitySelect" class="entry-select" aria-label="Select your name">
+        <option value="Guest">Guest / Non-member</option>
+        <option value="Akshat">Akshat</option>
+        <option value="Jayant">Jayant</option>
+        <option value="Vaibhav">Vaibhav</option>
+        <option value="Ayush">Ayush</option>
+        <option value="Saurabh">Saurabh</option>
+        <option value="Jatan">Jatan</option>
+        <option value="Atal">Atal</option>
+        <option value="Raj">Raj</option>
+        <option value="Harshit">Harshit</option>
+        <option value="Piyush">Piyush</option>
+      </select>
+      <button class="entry-btn" type="button" onclick="enterSiteWithAnthem()">Enter the RR Free Zone</button>
+    </div>
+  </div>
+    
     <div class="entry-gate-card">
       <h2>The Warjish Constitution</h2>
       <p>Official Charter &amp; Live Fine Standings</p>
@@ -1668,72 +1707,77 @@
     }
 
     // --- Silent Visitor Logger (Captures UTM Source, Medium, Member Param & Device) ---
-    (function logVisitSilently() {
-      if (!VISITOR_LOGGER_URL || VISITOR_LOGGER_URL.indexOf("http") !== 0) return;
+        // --- Visitor Logger (Saves Member Identity Once in localStorage) ---
+    function extractTrackingParams() {
+      const params = new URLSearchParams(window.location.search);
+      let member = params.get("member") || params.get("user") || "";
+      let utmSource = params.get("utm_source") || params.get("source") || "";
+      let utmMedium = params.get("utm_medium") || "";
 
+      if (document.referrer) {
+        try {
+          const refUrl = new URL(document.referrer);
+          const refParams = refUrl.searchParams;
+          if (!member) member = refParams.get("member") || refParams.get("user") || "";
+          if (!utmSource) utmSource = refParams.get("utm_source") || refParams.get("source") || "";
+          if (!utmMedium) utmMedium = refParams.get("utm_medium") || "";
+
+          if (!utmSource) {
+            const host = refUrl.hostname.toLowerCase();
+            if (host.includes("instagram.com")) utmSource = "instagram";
+            else if (host.includes("whatsapp.com") || host.includes("wa.me")) utmSource = "whatsapp";
+            else if (host.includes("facebook.com")) utmSource = "facebook";
+            else if (host.includes("google.")) utmSource = "google";
+            else if (!host.includes("warjish-official.github.io")) {
+              utmSource = host;
+            }
+          }
+        } catch (err) {}
+      }
+
+      // Fall back to saved name on this phone
+      if (!member) {
+        try { member = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
+      }
+
+      return {
+        member: member.trim() || "Guest",
+        utm_source: utmSource.trim() || "direct",
+        utm_medium: utmMedium.trim() || "none"
+      };
+    }
+
+    function detectDeviceDetails() {
+      const ua = navigator.userAgent || "";
+      let device = "Desktop";
+      if (/iPad|Tablet/i.test(ua)) device = "Tablet";
+      else if (/Mobi|Android|iPhone|iPod/i.test(ua)) device = "Mobile";
+
+      let platform = "Unknown";
+      if (/iPhone|iPad|iPod/i.test(ua)) platform = "iOS";
+      else if (/Android/i.test(ua)) platform = "Android";
+      else if (/Windows/i.test(ua)) platform = "Windows";
+      else if (/Mac OS X/i.test(ua)) platform = "macOS";
+      else if (/Linux/i.test(ua)) platform = "Linux";
+
+      return {
+        device: device,
+        platform: platform,
+        screen: `${window.screen.width}x${window.screen.height}`
+      };
+    }
+
+    function sendVisitorLog(forcedMember) {
+      if (!VISITOR_LOGGER_URL || VISITOR_LOGGER_URL.indexOf("http") !== 0) return;
       try {
         if (sessionStorage.getItem("warjish_visit_logged") === "1") return;
       } catch (e) {}
-
-      function extractTrackingParams() {
-        const params = new URLSearchParams(window.location.search);
-        let member = params.get("member") || params.get("user") || "";
-        let utmSource = params.get("utm_source") || params.get("source") || "";
-        let utmMedium = params.get("utm_medium") || "";
-
-        if (document.referrer) {
-          try {
-            const refUrl = new URL(document.referrer);
-            const refParams = refUrl.searchParams;
-            if (!member) member = refParams.get("member") || refParams.get("user") || "";
-            if (!utmSource) utmSource = refParams.get("utm_source") || refParams.get("source") || "";
-            if (!utmMedium) utmMedium = refParams.get("utm_medium") || "";
-
-            if (!utmSource) {
-              const host = refUrl.hostname.toLowerCase();
-              if (host.includes("instagram.com")) utmSource = "instagram";
-              else if (host.includes("whatsapp.com") || host.includes("wa.me")) utmSource = "whatsapp";
-              else if (host.includes("facebook.com")) utmSource = "facebook";
-              else if (host.includes("google.")) utmSource = "google";
-              else if (!host.includes("sites.google.com") && !host.includes("googleusercontent.com")) {
-                utmSource = host;
-              }
-            }
-          } catch (err) {}
-        }
-
-        return {
-          member: member.trim() || "Anonymous",
-          utm_source: utmSource.trim() || "direct",
-          utm_medium: utmMedium.trim() || "none"
-        };
-      }
-
-      function detectDeviceDetails() {
-        const ua = navigator.userAgent || "";
-        let device = "Desktop";
-        if (/iPad|Tablet/i.test(ua)) device = "Tablet";
-        else if (/Mobi|Android|iPhone|iPod/i.test(ua)) device = "Mobile";
-
-        let platform = "Unknown";
-        if (/iPhone|iPad|iPod/i.test(ua)) platform = "iOS";
-        else if (/Android/i.test(ua)) platform = "Android";
-        else if (/Windows/i.test(ua)) platform = "Windows";
-        else if (/Mac OS X/i.test(ua)) platform = "macOS";
-        else if (/Linux/i.test(ua)) platform = "Linux";
-
-        return {
-          device: device,
-          platform: platform,
-          screen: `${window.screen.width}x${window.screen.height}`
-        };
-      }
 
       const tracking = extractTrackingParams();
       const deviceInfo = detectDeviceDetails();
 
       const payload = {
-        member: tracking.member,
+        member: forcedMember || tracking.member,
         utm_source: tracking.utm_source,
         utm_medium: tracking.utm_medium,
         device: deviceInfo.device,
@@ -1749,11 +1793,22 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       }).then(() => {
-        try {
-          sessionStorage.setItem("warjish_visit_logged", "1");
-        } catch (e) {}
+        try { sessionStorage.setItem("warjish_visit_logged", "1"); } catch (e) {}
       }).catch(() => {});
+    }
+
+    // Pre-select saved member on splash screen, and auto-log returning members
+    (function initMemberSelector() {
+      const sel = document.getElementById("memberIdentitySelect");
+      let saved = "";
+      try { saved = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
+
+      if (sel && saved) {
+        sel.value = saved;
+        sendVisitorLog(saved);
+      }
     })();
+
 
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?output=csv";
 
@@ -1895,7 +1950,17 @@
     audioEl.addEventListener("pause", syncPlayerUI);
     audioEl.addEventListener("ended", syncPlayerUI);
 
-    function enterSiteWithAnthem() {
+        function enterSiteWithAnthem() {
+      const sel = document.getElementById("memberIdentitySelect");
+      const chosen = sel ? sel.value : "Guest";
+
+      // Save permanently on this phone
+      try {
+        localStorage.setItem("warjish_member_name", chosen);
+      } catch (e) {}
+
+      sendVisitorLog(chosen);
+
       entryGate.classList.add("hidden");
       manuallyPaused = false;
       audioEl.play().then(syncPlayerUI).catch(err => {
@@ -1903,6 +1968,7 @@
         syncPlayerUI();
       });
     }
+
 
     function trySilentAutoplay() {
       if (manuallyPaused || !audioEl.paused) return;

@@ -47,7 +47,7 @@
       overflow-x: hidden;
     }
 
-    /* Welcome Splash Gate (Unlocks Browser Audio Policy on First Tap) */
+    /* Welcome Splash Gate (Unlocks Browser Audio Policy + Remembers Member) */
     .entry-gate {
       position: fixed;
       inset: 0;
@@ -61,12 +61,12 @@
       justify-content: center;
       text-align: center;
       padding: 1.5rem;
-      cursor: pointer;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
 
     .entry-gate.hidden {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
 
@@ -91,10 +91,19 @@
     .entry-gate-card p {
       font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 1.35rem;
+      margin-bottom: 1.25rem;
     }
 
-        .entry-select {
+    .entry-label {
+      display: block;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+    }
+
+    .entry-select {
       width: 100%;
       background: var(--bg-card-alt);
       color: var(--text-main);
@@ -103,14 +112,14 @@
       padding: 0.78rem 0.9rem;
       font-size: 0.92rem;
       font-family: inherit;
-      margin-bottom: 1rem;
+      margin-bottom: 1.15rem;
       outline: none;
+      cursor: pointer;
     }
 
     .entry-select:focus {
       border-color: var(--gold);
     }
-
 
     .entry-btn {
       background: var(--accent);
@@ -1022,33 +1031,17 @@
 </head>
 <body>
 
-  <!-- Welcome Tap Splash (Unlocks Browser Audio Policy on First Tap) -->
-    <!-- Welcome Tap Splash (Unlocks Audio + Remembers Member for Visitor Logs) -->
+  <!-- Welcome Tap Splash (Centered + Auto-Populated Member Selector) -->
   <div class="entry-gate" id="entryGate">
     <div class="entry-gate-card">
       <h2>The Warjish Constitution</h2>
       <p>Official Charter &amp; Live Fine Standings</p>
-      <select id="memberIdentitySelect" class="entry-select" aria-label="Select your name">
+      <label for="memberIdentitySelect" class="entry-label">Who are you?</label>
+      <select id="memberIdentitySelect" class="entry-select" aria-label="Who are you?">
         <option value="Guest">Guest / Non-member</option>
-        <option value="Akshat">Akshat</option>
-        <option value="Jayant">Jayant</option>
-        <option value="Vaibhav">Vaibhav</option>
-        <option value="Ayush">Ayush</option>
-        <option value="Saurabh">Saurabh</option>
-        <option value="Jatan">Jatan</option>
-        <option value="Atal">Atal</option>
-        <option value="Raj">Raj</option>
-        <option value="Harshit">Harshit</option>
-        <option value="Piyush">Piyush</option>
+        <option disabled>Loading members...</option>
       </select>
       <button class="entry-btn" type="button" onclick="enterSiteWithAnthem()">Enter the RR Free Zone</button>
-    </div>
-  </div>
-    
-    <div class="entry-gate-card">
-      <h2>The Warjish Constitution</h2>
-      <p>Official Charter &amp; Live Fine Standings</p>
-      <button class="entry-btn" type="button">Enter the RR Free Zone</button>
     </div>
   </div>
 
@@ -1706,8 +1699,7 @@
       }
     }
 
-    // --- Silent Visitor Logger (Captures UTM Source, Medium, Member Param & Device) ---
-        // --- Visitor Logger (Saves Member Identity Once in localStorage) ---
+    // --- Visitor Logger (Saves Member Identity Once in localStorage) ---
     function extractTrackingParams() {
       const params = new URLSearchParams(window.location.search);
       let member = params.get("member") || params.get("user") || "";
@@ -1735,7 +1727,6 @@
         } catch (err) {}
       }
 
-      // Fall back to saved name on this phone
       if (!member) {
         try { member = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
       }
@@ -1797,18 +1788,32 @@
       }).catch(() => {});
     }
 
-    // Pre-select saved member on splash screen, and auto-log returning members
-    (function initMemberSelector() {
+    // Auto-populate the "Who are you?" dropdown directly from the live Sheet roster
+    function populateMemberDropdown(memberList) {
       const sel = document.getElementById("memberIdentitySelect");
+      if (!sel) return;
+
       let saved = "";
       try { saved = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
 
-      if (sel && saved) {
+      const names = (memberList || [])
+        .map(m => String(m.name || "").trim())
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+
+      sel.innerHTML = `<option value="Guest">Guest / Non-member</option>`;
+      names.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+
+      if (saved && Array.from(sel.options).some(o => o.value === saved)) {
         sel.value = saved;
         sendVisitorLog(saved);
       }
-    })();
-
+    }
 
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?output=csv";
 
@@ -1950,11 +1955,10 @@
     audioEl.addEventListener("pause", syncPlayerUI);
     audioEl.addEventListener("ended", syncPlayerUI);
 
-        function enterSiteWithAnthem() {
+    function enterSiteWithAnthem() {
       const sel = document.getElementById("memberIdentitySelect");
       const chosen = sel ? sel.value : "Guest";
 
-      // Save permanently on this phone
       try {
         localStorage.setItem("warjish_member_name", chosen);
       } catch (e) {}
@@ -1968,7 +1972,6 @@
         syncPlayerUI();
       });
     }
-
 
     function trySilentAutoplay() {
       if (manuallyPaused || !audioEl.paused) return;
@@ -2185,6 +2188,9 @@
         members = rawMembers;
         joiningFeesTotal = sheetJoiningFees;
 
+        // Auto-populate the "Who are you?" dropdown from live Sheet roster
+        populateMemberDropdown(members);
+
         if (members.length === 0) {
           badge.textContent = "⚠️ Sheet Empty";
           tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 1.5rem;">No Warjishers found in the Google Sheet yet.</td></tr>`;
@@ -2202,6 +2208,7 @@
         renderLeaderboard();
       } catch (err) {
         console.error("Failed to fetch Google Sheet CSV:", err);
+        populateMemberDropdown([]);
         badge.textContent = "⚠️ Sync Error";
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--accent); padding: 1.5rem;">Failed to load data from the Committee Google Sheet. Check internet or sheet publish settings.</td></tr>`;
       }

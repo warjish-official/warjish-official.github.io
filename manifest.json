@@ -1,0 +1,19 @@
+{
+  "name": "The Warjish Constitution",
+  "short_name": "Warjish",
+  "description": "Official Warjish Charter, Live Fine Standings & Application",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d10",
+  "theme_color": "#ff4d2d",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

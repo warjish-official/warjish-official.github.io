@@ -1,0 +1,4575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Warjish Constitution & Live Tracker</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#ff4d2d" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Warjish" />
+<link rel="apple-touch-icon" href="icon-512.png" />
+  <!-- PWA App Meta Tags (Android & iPhone) -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ff4d2d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Warjish" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <style>
+    :root {
+      --bg-primary: #0b0d10;
+      --bg-card: #14181f;
+      --bg-card-alt: #1b2029;
+      --accent: #ff4d2d;
+      --accent-hover: #e03e20;
+      --gold: #f5b942;
+      --green: #25D366;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #262d3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    /* Welcome Splash Gate (Unlocks Browser Audio Policy on First Tap) */
+    .entry-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(11, 13, 16, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+
+    .entry-gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .entry-gate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 2rem 1.5rem;
+      max-width: 390px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .entry-gate-card h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      color: var(--gold);
+    }
+
+    .entry-gate-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.35rem;
+    }
+
+    .entry-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.9rem 1.5rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 6px 20px rgba(255, 77, 45, 0.4);
+    }
+
+    /* Success Popup Modal */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(11, 13, 16, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .popup-overlay.active {
+      display: flex;
+    }
+
+    .popup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--green);
+      border-radius: 16px;
+      padding: 2rem 1.5rem 1.5rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .popup-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .popup-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .popup-card p {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+
+    .popup-done-btn {
+      width: 100%;
+      background: var(--green);
+      color: #0b0d10;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      min-height: 46px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .popup-done-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Header / Hero */
+    header {
+      background: linear-gradient(180deg, #1a1212 0%, var(--bg-primary) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.25rem 1rem 1.85rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 77, 45, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(255, 77, 45, 0.4);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 1rem;
+      font-size: 0.98rem;
+    }
+
+    /* Instagram Follow Pill Button */
+    .insta-follow-wrap {
+      margin: 0 auto 1.4rem;
+    }
+
+    .insta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.58rem 1.25rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      box-shadow: 0 6px 18px rgba(220, 39, 67, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .insta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(220, 39, 67, 0.5);
+    }
+
+    .insta-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Full Uncropped Multi-Photo Header Gallery */
+    .hero-gallery {
+      max-width: 960px;
+      margin: 0 auto 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .hero-gallery.multi {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      align-items: start;
+    }
+
+    .hero-photo-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 185, 66, 0.55);
+      background: #0f1217;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .meta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      text-align: left;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .meta-value {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* Sticky Mobile-Friendly Quick Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 13, 16, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+      display: inline-block;
+      min-height: 38px;
+    }
+
+    nav a:hover, nav a.tool-link {
+      color: var(--text-main);
+      background: var(--bg-card-alt);
+    }
+
+    nav a.tool-link {
+      border: 1px solid rgba(255, 77, 45, 0.45);
+      color: var(--accent);
+      margin-right: 0.25rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+    }
+
+    /* Quick Stats Strip */
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-card.gold {
+      border-left-color: var(--gold);
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 0.15rem;
+    }
+
+    /* Panels */
+    .tool-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      margin-bottom: 2rem;
+      scroll-margin-top: 62px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Single Official Meme Card */
+    .single-meme-container {
+      display: flex;
+      justify-content: center;
+    }
+
+    .meme-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meme-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: #000;
+    }
+
+    .meme-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .meme-caption {
+      padding: 0.7rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .fund-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      background: var(--bg-card-alt);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .fund-item span {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.7px;
+      margin-bottom: 0.15rem;
+    }
+
+    .fund-item strong {
+      font-size: 1.14rem;
+      color: var(--gold);
+    }
+
+    .fund-item strong.joining {
+      color: var(--green);
+    }
+
+    .fund-item strong.countdown {
+      color: var(--accent);
+    }
+
+    .fund-breakdown-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+      padding: 0 0.25rem;
+    }
+
+    .fund-breakdown-note strong {
+      color: var(--text-main);
+    }
+
+    .reset-notice {
+      background: rgba(37, 211, 102, 0.08);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* Mobile-Optimized Leaderboard Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.72rem 0.45rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    tr.top-five {
+      background: rgba(245, 185, 66, 0.06);
+    }
+
+    tr.hawaldar-row {
+      background: rgba(255, 77, 45, 0.09);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+    }
+
+    tr.top-five .rank-badge {
+      background: var(--gold);
+      color: #0b0d10;
+    }
+
+    tr.hawaldar-row .rank-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .member-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .top5-pill {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.64rem;
+      color: var(--gold);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .hawaldar-pill {
+      display: inline-block;
+      margin-left: 5px;
+      background: rgba(255, 77, 45, 0.2);
+      border: 1px solid rgba(255, 77, 45, 0.55);
+      color: var(--accent);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .payout-cell {
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .payout-cell.zero {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .table-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn-refresh {
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .btn-refresh:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--green);
+      color: #0b0d10;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      min-height: 44px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Articles */
+    article {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.45rem;
+      margin-bottom: 1.25rem;
+      scroll-margin-top: 62px;
+    }
+
+    .article-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .article-num {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .clause {
+      margin-bottom: 0.95rem;
+      font-size: 0.95rem;
+    }
+
+    .clause:last-child {
+      margin-bottom: 0;
+    }
+
+    .clause strong.title {
+      color: #ffffff;
+    }
+
+    ul {
+      margin: 0.5rem 0 0.75rem 1.25rem;
+      color: #cbd5e1;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+      font-size: 0.94rem;
+    }
+
+    .callout {
+      background: rgba(255, 77, 45, 0.08);
+      border: 1px solid rgba(255, 77, 45, 0.3);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    .callout.gold {
+      background: rgba(245, 185, 66, 0.08);
+      border-color: rgba(245, 185, 66, 0.35);
+    }
+
+    /* Join Warjish Application Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group label .opt {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.76rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.72rem 0.85rem;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+      background: rgba(255, 77, 45, 0.06);
+      border: 1px solid rgba(255, 77, 45, 0.25);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .btn-submit-app {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.9rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      min-height: 48px;
+      transition: background 0.2s;
+    }
+
+    .btn-submit-app:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-submit-app:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-status {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+
+    .form-status.error {
+      display: block;
+      color: var(--accent);
+    }
+
+    /* Transparent Synced Lyrics Overlay (Visible ONLY while playing) */
+    .lyrics-overlay {
+      position: fixed;
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 640px);
+      background: rgba(11, 13, 16, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(245, 185, 66, 0.2);
+      border-radius: 999px;
+      padding: 0.36rem 1rem;
+      z-index: 99;
+      pointer-events: none;
+      text-align: center;
+      display: none;
+    }
+
+    .lyrics-overlay.active {
+      display: block;
+    }
+
+    .lyrics-line {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Floating Anthem Control Bar (Play / Pause) */
+    .anthem-bar {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      right: 12px;
+      left: 12px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(20, 24, 31, 0.95);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 0.45rem 0.65rem 0.45rem 0.95rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .anthem-info {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow: hidden;
+    }
+
+    .anthem-status {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .anthem-controls {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: var(--gold);
+      color: #0b0d10;
+      border: none;
+      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      min-height: 32px;
+    }
+
+    .ctrl-btn:hover {
+      background: #ffd166;
+    }
+
+    /* Mobile Responsive Breakpoints (Android & iPhone) */
+    @media (max-width: 768px) {
+      .meta-grid,
+      .highlights {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .fund-summary-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .fund-summary-bar .fund-item:first-child {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 1.5rem 0.85rem 1.35rem;
+      }
+
+      nav {
+        text-align: left;
+      }
+
+      .tool-panel,
+      article {
+        padding: 1.15rem 1rem;
+      }
+
+      th, td {
+        padding: 0.6rem 0.3rem;
+        font-size: 0.82rem;
+      }
+
+      th {
+        font-size: 0.65rem;
+      }
+
+      .table-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-refresh,
+      .btn-whatsapp {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Tap Splash (Unlocks Browser Audio Policy on First Tap) -->
+  <div class="entry-gate" id="entryGate" onclick="enterSiteWithAnthem()">
+    <div class="entry-gate-card">
+      <h2>The Warjish Constitution</h2>
+      <p>Official Charter &amp; Live Fine Standings</p>
+      <button class="entry-btn" type="button">Enter the RR Free Zone</button>
+    </div>
+  </div>
+
+  <!-- Application Submission Success Popup Modal -->
+  <div class="popup-overlay" id="successPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="popup-card">
+      <div class="popup-icon">✅</div>
+      <h3 id="popupTitle">Form Submitted</h3>
+      <p>Your form is successfully submitted and Warjish Commissioners will get in touch with you shortly and get the payment formalities done.</p>
+      <button type="button" class="popup-done-btn" onclick="closeSuccessPopupAndReset()">DONE</button>
+    </div>
+  </div>
+
+  <!-- Direct MP3 Stream from GitHub -->
+  <audio id="warjishAudio" preload="auto" playsinline>
+    <source src="https://raw.githubusercontent.com/56akshat-a11y/warjish-audio/main/the_rule_of_warjish.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Transparent Synced Lyrics Overlay (Auto-hides when paused or stopped) -->
+  <div class="lyrics-overlay" id="lyricsOverlay">
+    <div class="lyrics-line" id="lyricsLineText">(Warjish framework)</div>
+  </div>
+
+  <!-- Floating Play / Pause Bar -->
+  <div class="anthem-bar">
+    <div class="anthem-info">
+      <span class="anthem-status" id="anthemStatusText">🎵 The Rule of Warjish</span>
+    </div>
+    <div class="anthem-controls">
+      <button class="ctrl-btn" id="playPauseBtn" onclick="togglePlayPause()">Play</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="badge">Official Governing Document &amp; Live Tracker</div>
+    <h1>The Warjish Constitution</h1>
+    <p class="subtitle">Binding Accountability Charter &amp; Missed-Days Tracker for All Active Warjishers</p>
+
+    <!-- Follow Us on Instagram Button -->
+    <div class="insta-follow-wrap">
+      <a class="insta-btn" href="https://www.instagram.com/warjish10?utm_source=ig_web_button_share_sheet&jplx=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+        Follow Us on Instagram
+      </a>
+    </div>
+
+    <!-- Full Uncropped Header Gallery -->
+    <div class="hero-gallery" id="heroGallery"></div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <span class="meta-label">Effective Date</span>
+        <span class="meta-value">Dec 7, 2026 (Mon)</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Lock-In Expiry</span>
+        <span class="meta-value">Dec 31, 2026</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Next Fund Payout</span>
+        <span class="meta-value" id="headerPayoutDate">Feb 28, 2027</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Hawaldar Post</span>
+        <span class="meta-value" id="hawaldarStatusBox">Vacant (Decided Feb 28)</span>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#leaderboard" class="tool-link">🏆 Standings</a>
+    <a href="#official-meme" class="tool-link">🎬 Official Meme</a>
+    <a href="#join-form" class="tool-link">📝 Join</a>
+    <a href="#art1">1. Purpose</a>
+    <a href="#art2">2. Schedule</a>
+    <a href="#art3">3. Verification</a>
+    <a href="#art4">4. Fines</a>
+    <a href="#art5">5. Travel &amp; Medical</a>
+    <a href="#art6">6. Abuse Waiver</a>
+    <a href="#art7">7. Warjish Fund</a>
+    <a href="#art8">8. Exit Ritual</a>
+    <a href="#art9">9. Lock-In</a>
+    <a href="#art10">10. Induction</a>
+    <a href="#art11">11. Warjish Kitty</a>
+    <a href="#art12">12. Hawaldar</a>
+  </nav>
+
+  <main>
+    <!-- Key Numbers Strip -->
+    <div class="highlights">
+      <div class="stat-card">
+        <div class="stat-num">6 Days / Wk</div>
+        <div class="stat-desc">Mandatory Mon–Sat workouts (Sun rest)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">₹500 / Miss</div>
+        <div class="stat-desc">Immediate fine to Warjish Bank Account</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">400 kcal / 90m</div>
+        <div class="stat-desc">Under-60 kg (non-tracker): 60m min</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-num">Top 5 Pro-Rata</div>
+        <div class="stat-desc">20% per slot (tied boundary slots split equally)</div>
+      </div>
+    </div>
+
+    <!-- LIVE LEADERBOARD & WARJISH FUND -->
+    <section class="tool-panel" id="leaderboard">
+      <div class="panel-header">
+        <h2>🏆 Live Standings &amp; Fund</h2>
+        <span id="syncModeBadge" style="font-size: 0.78rem; color: var(--text-muted);">Syncing with Sheet...</span>
+      </div>
+
+      <div id="resetNoticeBanner" class="reset-notice"></div>
+
+      <div class="fund-summary-bar">
+        <div class="fund-item">
+          <span>Total Warjish Fund</span>
+          <strong id="totalFundDisplay">₹0</strong>
+        </div>
+        <div class="fund-item">
+          <span>Joining Fees Received</span>
+          <strong id="joiningFeesDisplay" class="joining">₹0</strong>
+        </div>
+        <div class="fund-item">
+          <span>Full Slot Share (20%)</span>
+          <strong id="perWinnerDisplay">₹0</strong>
+        </div>
+        <div class="fund-item">
+          <span>Days to Payout</span>
+          <strong id="daysLeftDisplay" class="countdown">-- Days</strong>
+        </div>
+        <div class="fund-item">
+          <span>Evaluation Cycle</span>
+          <strong id="cycleWindowDisplay" style="color: var(--text-main); font-size: 0.85rem;">Dec 1, 2026 – Feb 28, 2027</strong>
+        </div>
+      </div>
+
+      <div class="fund-breakdown-note" id="fundBreakdownNote">
+        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) = <strong>₹0</strong> Total Pool
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Warjisher</th>
+              <th>Missed</th>
+              <th>Fines Paid</th>
+              <th>Est. Payout</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr>
+              <td colspan="5" style="text-align:center; color: var(--text-muted); padding: 1.5rem;">Loading live roster from Committee Google Sheet...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-actions">
+        <button class="btn-refresh" onclick="initTracker()">🔄 Refresh Sheet Data</button>
+        <button class="btn-whatsapp" onclick="shareStandingsToWhatsApp()">📲 Share Standings to WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- SINGLE OFFICIAL MEME (Auto-synced from Google Sheet tab "OFFICIAL MEME") -->
+    <section class="tool-panel" id="official-meme">
+      <div class="panel-header">
+        <h2>🎬 Official Meme</h2>
+        <span id="memeStatusBadge" style="font-size: 0.78rem; color: var(--text-muted);">Loading meme...</span>
+      </div>
+
+      <div class="single-meme-container" id="officialMemeContainer">
+        <div style="color: var(--text-muted); font-size: 0.9rem; padding: 1.5rem;">Loading Official Meme from Google Sheet...</div>
+      </div>
+    </section>
+
+    <!-- CONSTITUTION ARTICLES -->
+    <article id="art1">
+      <div class="article-header">
+        <span class="article-num">Article 1</span>
+        <h2>Purpose &amp; Definitions</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">1.1 Mission:</strong> The primary objective of <strong>Warjish</strong> is to enforce strict physical fitness accountability, eliminate excuses, and ensure consistent workout discipline among all active male members of the group (hereinafter collectively referred to as <strong>"Warjishers"</strong> or individually as a <strong>"Warjisher"</strong>) through financial penalties, strict verification protocols, and extreme peer pressure.
+      </div>
+      <div class="clause">
+        <strong class="title">1.2 Binding Nature:</strong> By remaining a participant in the "Warjish" WhatsApp group, every Warjisher unconditionally agrees to be bound by all articles, timelines, fines, Committee rulings, and verbal abuse outlined in this Constitution.
+      </div>
+    </article>
+
+    <article id="art2">
+      <div class="article-header">
+        <span class="article-num">Article 2</span>
+        <h2>The Workout Schedule &amp; Extra Credit</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">2.1 The Weekly Cycle &amp; Local Time Standard:</strong> The official Warjish week commences on <strong>Monday at 12:00 AM</strong> and concludes on <strong>Sunday at 11:59 PM</strong> according to the <strong>local standard time of the country/jurisdiction in which the Warjisher is currently located</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">2.2 Mandatory Attendance:</strong> Every Warjisher must complete a minimum of <strong>six (6) workout days</strong> per week (Monday through Saturday).
+      </div>
+      <div class="clause">
+        <strong class="title">2.3 Official Rest Day:</strong> <strong>Sunday</strong> is designated as the official rest day, subject to the Sunday Redemption Clause in Article 4.
+      </div>
+      <div class="clause">
+        <strong class="title">2.4 Extra Credit Prohibition:</strong> If a Warjisher completes all six (6) scheduled sessions from Monday to Saturday and chooses to work out on Sunday, it shall be formally recorded as <em>"Good for him."</em> No financial reward, bonus, credit, or carry-forward immunity for future weeks shall be granted.
+      </div>
+    </article>
+
+    <article id="art3">
+      <div class="article-header">
+        <span class="article-num">Article 3</span>
+        <h2>Verification, Trackers &amp; Cut-Off Protocols</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">3.1 Universal Check-In Photo (Mandatory for All):</strong> A live gym <strong>check-in photo</strong> is mandatory at all costs for <strong>every</strong> Warjisher upon entering the gym. Shyness, camera anxiety, or crowded gyms are strictly invalid excuses.
+      </div>
+      <div class="clause">
+        <strong class="title">3.2 Category A — Warjishers WITH Fitness Trackers:</strong>
+        <ul>
+          <li><strong>Telemetry Proof:</strong> Must post a post-workout screenshot of their fitness tracker data in the group.</li>
+          <li><strong>400-Calorie Minimum:</strong> Must burn a minimum of <strong>400 active calories</strong> across the entire workout session (strength training and cardio combined).</li>
+          <li><strong>Check-Out Exemption:</strong> Posting a gym check-out photo is <strong>not mandatory</strong> for Warjishers submitting valid fitness tracker data.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">3.3 Category B — Warjishers WITHOUT Fitness Trackers:</strong>
+        <ul>
+          <li><strong>Mandatory Check-Out Photo:</strong> Must post a live <strong>check-out photo</strong> upon leaving the gym, in addition to the mandatory check-in photo.</li>
+          <li><strong>Minimum Duration (General &amp; Under-60 kg Rule):</strong> Must complete a minimum workout duration of <strong>1.5 hours (90 minutes)</strong>, verified by the timestamps between check-in and check-out photos. <strong>Exception:</strong> Warjishers weighing <strong>less than 60 kg</strong> without a fitness tracker must complete a minimum workout duration of <strong>60 minutes (1 hour)</strong> instead of 90 minutes.</li>
+          <li><strong>Standard Local Cut-Off &amp; Late-Night Gym Exception:</strong> All cut-off timings operate in the <strong>local standard time of the country where the Warjisher is physically present</strong>. For standard gyms closing at 10:00 PM local time, check-in photos must be posted <strong>on or before 8:30 PM local time</strong> (or <strong>9:00 PM local time</strong> for qualifying under-60 kg members). A Warjisher may check in later (up to <strong>11:59 PM local time</strong>) <strong>only</strong> if he attends a gym that remains open past 10:00 PM / midnight local time, allowing him to complete his full required session before closing.</li>
+          <li><strong>Midnight Cross-Over Rule:</strong> If a Warjisher checks in on or before <strong>11:59 PM local time</strong> and checks out after 12:00 AM midnight local time upon completing his required session, the workout is credited exclusively to the <strong>calendar day of check-in</strong>, not check-out.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">3.4 Prohibition on "View Once" Media:</strong> All visual proofs (check-in photos, check-out photos, and tracker screenshots) must be sent as <strong>standard, permanent messages</strong>. Sending any proof using WhatsApp's <strong>"View Once"</strong> feature is strictly prohibited and automatically invalidates the workout.
+      </div>
+      <div class="callout">
+        <strong>3.5 Offline / Internet Outage Verification (Conference Call Proof):</strong> In the event a Warjisher is unable to share his check-in photo, check-out photo, or fitness tracker screenshot in the group due to the absence or disruption of internet connectivity, he must initiate a <strong>live conference call</strong> (video calls strongly preferred) with <strong>at least two (2) active Warjishers</strong> as real-time verification proof of his workout.
+      </div>
+    </article>
+
+    <article id="art4">
+      <div class="article-header">
+        <span class="article-num">Article 4</span>
+        <h2>Fines, Refunds &amp; The Burpee Loophole</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">4.1 Standard Monetary Penalty:</strong> Missing any mandatory workout day (or failing any check-in, check-out, duration/cut-off, 400-calorie, non-"View Once", or conference-call verification requirement) incurs an immediate fine of <strong>&rupee;500 per missed day</strong>, payable directly to the designated <strong>Warjish Group Bank Account</strong> before midnight (local standard time of the country the Warjisher is in) of the missed day.
+      </div>
+      <div class="clause">
+        <strong class="title">4.2 The Sunday Redemption Clause (Refund):</strong> If a Warjisher misses a weekday session (e.g., Tuesday) and deposits the &rupee;500 fine, he may reclaim a <strong>100% refund (&rupee;500)</strong> by completing a fully verified gym session on the immediately following <strong>Sunday</strong> (satisfying all applicable Category A or Category B rules).
+      </div>
+      <div class="clause">
+        <strong class="title">4.3 The 200-Burpee Exemption (Once Per Week Limit):</strong>
+        <ul>
+          <li>Instead of paying &rupee;500 for a missed gym day, a Warjisher may execute <strong>200 burpees at home</strong> within a strict time limit of <strong>90 minutes</strong> (verified via permanent video or fitness band tracking).</li>
+          <li>Completing the 200 burpees satisfies the missed day's requirement, allowing the Warjisher to keep his Sunday rest day intact.</li>
+          <li><strong>Strict Cap:</strong> Allowed <strong>only once per calendar week</strong> (except where the Travel No-Gym Exception under Article 5.2 applies). If a Warjisher misses a second day in the same week, the &rupee;500 fine becomes mandatory and non-negotiable.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="art5">
+      <div class="article-header">
+        <span class="article-num">Article 5</span>
+        <h2>Travel Rules &amp; Medical Emergency Policy</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">5.1 Mandatory Workouts During Travel, Work, or Functions:</strong> Being on vacation, traveling domestically or abroad for work, or attending any family function or wedding does <strong>not</strong> spare any Warjisher from these rules. All timing cut-offs automatically follow the <strong>local standard time of the country</strong> the Warjisher is visiting, while the weekly cycle remains Monday through Sunday.
+      </div>
+      <div class="clause">
+        <strong class="title">5.2 Travel No-Gym Exception (30-Minute Radius Rule):</strong>
+        <ul>
+          <li>When a Warjisher is travelling and <strong>no gym is accessible within a 30-minute travel range</strong> of his place of stay, he may complete <strong>any form of physical workout that burns at least 400 active calories</strong> (including executing <strong>200 burpees</strong> as a permitted exception, without exhausting his standard weekly burpee allowance).</li>
+          <li><strong>Poor Gym Quality Is Not an Excuse:</strong> If a gym exists within 30 minutes of the Warjisher's stay, he must train there regardless of equipment limitations or facility standards. Complaints regarding poor quality, small size, or basic equipment of a nearby gym shall be summarily rejected.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">5.3 Medical Emergency Exception (Sole Exemption):</strong>
+        <ul>
+          <li>Genuine <strong>medical emergencies</strong> are the <strong>only and absolute sole exception</strong> to missing a workout without incurring a fine.</li>
+          <li><strong>Mandatory Prior Notice:</strong> A Warjisher seeking a medical exemption <strong>must notify and request the Committee in writing prior to missing the workout</strong>. Post-facto excuses will not be entertained.</li>
+          <li><strong>Committee Discretion:</strong> The <strong>Warjish Committee</strong> holds sole and final authority to evaluate the genuineness of the medical emergency on a <strong>case-by-case basis</strong>. Minor fatigue, laziness, or routine soreness will be summarily rejected and met with fines and ridicule.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="art6">
+      <div class="article-header">
+        <span class="article-num">Article 6</span>
+        <h2>Code of Conduct &amp; Verbal Abuse Waiver</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">6.1 Mandatory Roasting:</strong> Any Warjisher who misses a workout, violates verification protocols, misses cut-offs, or delays fine payment shall be subjected to relentless, unfiltered, and heavily foul-mouthed insults from the remaining active Warjishers.
+      </div>
+      <div class="clause">
+        <strong class="title">6.2 Assumption of Risk &amp; Waiver of Hurt Feelings:</strong> All Warjishers explicitly acknowledge that the foul language used in the group is strictly motivational in intent. Every Warjisher waives any right to take offense, sulk, mute the group, or exit the chat due to verbal abuse, agreeing to accept all insults sportingly.
+      </div>
+    </article>
+
+    <article id="art7">
+      <div class="article-header">
+        <span class="article-num">Article 7</span>
+        <h2>The Warjish Fund &amp; Top-5 Pro-Rata Payout Distribution</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">7.1 Fund Accumulation:</strong> All unrefunded fines forfeited at the end of each week, together with all new member joining fees received, become permanent property of the <strong>Warjish Fund</strong> held in the group bank account.
+      </div>
+      <div class="clause">
+        <strong class="title">7.2 Tiered Pro-Rata Distribution to Top 5 Slots (Boundary Tie Rule):</strong> At the end of every <strong>two (2) months</strong>, 100% of the balance accumulated in the <strong>Warjish Fund</strong> (forfeited penalties plus joining fees) shall be divided into <strong>five (5) equal Top-5 Prize Slots of 20% each</strong> and distributed strictly in ascending order of missed workout days (fewest missed days first):
+        <ul>
+          <li><strong>Outright Top 5 Qualifiers (No Boundary Tie):</strong> Any Warjisher who finishes strictly within the top five (5) positions without tying across the 5th-place cutoff boundary receives a full <strong>20% share</strong> (<code>100% &divide; 5</code>) of the Warjish Fund.</li>
+          <li><strong>Boundary Tie Split Rule:</strong> Whenever two or more Warjishers finish with the exact same number of missed workout days across the 5th-place cutoff boundary, every Warjisher ranked strictly ahead of that tied group retains their full <strong>20% slot</strong>, and <strong>all Warjishers tied at the boundary tier share the remaining Top-5 percentage pool equally</strong> (<code>Remaining Percentage &divide; Number of Tied Members</code>).</li>
+          <li><strong>Post-Payout Balance Reset:</strong> Immediately upon distribution, the active <strong>Warjish Fund balance shall reset to &rupee;0</strong> for the commencement of the next cycle.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">7.3 Official Payout Examples:</strong>
+        <ul>
+          <li><strong>Example 1 (6-Way Tie for 1st Place):</strong> If Members 1 through 6 all finish with <strong>0 missed days</strong>, all six (6) members share the 100% pool equally, receiving <strong>16.67% (<code>100% &divide; 6</code>) each</strong>.</li>
+          <li><strong>Example 2 (7-Way Tie for 1st Place):</strong> If Members 1 through 7 all finish with <strong>0 missed days</strong>, all seven (7) members share the 100% pool equally, receiving <strong>14.29% (<code>100% &divide; 7</code>) each</strong>.</li>
+          <li><strong>Example 3 (4 Outright Leaders + 2 Tied at 5th Place):</strong> If Members 1 through 4 finish with <strong>0 missed days</strong> (claiming <code>4 &times; 20% = 80%</code> of the Fund), and Members 5 and 6 tie with <strong>1 missed day each</strong>, then Members 1&ndash;4 receive <strong>20% each</strong>, and Members 5 and 6 split the remaining 20% (<code>100% &minus; 80%</code>) equally at <strong>10% (<code>20% &divide; 2</code>) each</strong>.</li>
+          <li><strong>Example 4 (3 Outright Leaders + 4 Tied Across 4th&ndash;7th Place):</strong> If Members 1 through 3 finish with <strong>0 missed days</strong> (claiming <code>3 &times; 20% = 60%</code> of the Fund), and Members 4 through 7 tie with <strong>1 missed day each</strong>, then Members 1&ndash;3 receive <strong>20% each</strong>, and Members 4&ndash;7 split the remaining 40% (<code>100% &minus; 60%</code>) equally at <strong>10% (<code>40% &divide; 4</code>) each</strong>.</li>
+        </ul>
+      </div>
+      <div class="callout gold">
+        <strong>7.4 Inaugural Distribution &amp; Rolling Schedule:</strong>
+        <ul>
+          <li><strong>First Payout Date:</strong> February 28, 2027 (fund resets to &rupee;0 on March 1, 2027).</li>
+          <li><strong>Three-Month Exception for First Cycle:</strong> As a one-time exception for the inaugural payout, workout attendance and regularity shall be counted retroactively from <strong>December 1, 2026 through February 28, 2027</strong> (a full 3-month evaluation window).</li>
+          <li><strong>Subsequent Cycles:</strong> Following February 28, 2027, the fund collection, Top-5 pro-rata evaluation, payout, and reset to &rupee;0 shall carry forward automatically every <strong>two (2) months</strong> (April 30, 2027, June 30, 2027, etc.).</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="art8">
+      <div class="article-header">
+        <span class="article-num">Article 8</span>
+        <h2>Exit Protocol &amp; Lifetime Shame Clause</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">8.1 Voluntary Resignation:</strong> Should any Warjisher lack the willpower to continue and wish to exit the group to escape daily ridicule, he may apply for termination of his membership, provided all outstanding fines are cleared in full.
+      </div>
+      <div class="clause">
+        <strong class="title">8.2 The Mandatory Exit Ritual:</strong> Before being removed from the WhatsApp group, the departing member must perform the official <strong>Surrender Ritual</strong> in front of the group (in person or via live permanent video): opening both palms, spreading all fingers wide apart, facing both palms directly toward each other, and executing two loud claps (<em>"clap-clap"</em>).
+      </div>
+      <div class="clause">
+        <strong class="title">8.3 Lifetime Ridicule Sentence:</strong> Upon completing the Exit Ritual, the departing member shall be subjected to one final, unrestricted round of group ridicule. Following his exit, he forfeits all claims to the Warjish Fund and remains permanently subject to lifelong mockery by all active Warjishers whenever they meet in the future.
+      </div>
+    </article>
+
+    <article id="art9">
+      <div class="article-header">
+        <span class="article-num">Article 9</span>
+        <h2>Tenure, Lock-In &amp; Rolling Revision Cycle</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">9.1 Mandatory Lock-In Period:</strong> All provisions of this Constitution are strictly binding and irrevocable until <strong>December 31, 2026 (11:59 PM IST)</strong>. No alterations, deletions, or binding amendments to any clause shall be permitted prior to this date.
+      </div>
+      <div class="clause">
+        <strong class="title">9.2 Pre-Expiry Proposals (Recommendatory Only):</strong> Any suggestions, rule changes, or modifications proposed or drafted before December 31, 2026 shall be treated purely as <strong>recommendatory in nature</strong> and shall carry zero mandatory enforcement during the lock-in period.
+      </div>
+      <div class="clause">
+        <strong class="title">9.3 Post-Expiry Amendment Authority:</strong> After December 31, 2026, only the <strong>Warjish Committee</strong> holds the authority to amend any rule. Should the Committee decide to enact any change, it shall formally notify all Warjishers in the group chat before the amended rule takes effect.
+      </div>
+      <div class="clause">
+        <strong class="title">9.4 Automatic 15-Day Rolling Extension:</strong> If the Committee makes no amendments upon the expiry of December 31, 2026, this entire Constitution shall automatically continue to apply <em>as is</em>, and the next official revision date shall shift forward by <strong>fifteen (15) days</strong> (to <strong>January 15, 2027</strong>). This 15-day rolling lock-in and review cycle shall repeat indefinitely unless and until modified by the Committee at a scheduled revision milestone.
+      </div>
+    </article>
+
+    <article id="art10">
+      <div class="article-header">
+        <span class="article-num">Article 10</span>
+        <h2>New Member Induction &amp; Commissioner Discretion</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">10.1 Conditions for Official Induction:</strong> An applicant becomes an official Warjisher only upon completing <strong>both</strong>: (a) posting written or digital acknowledgment in the Warjish group, and (b) transferring the designated <strong>Entry Fee</strong> to the Warjish Group Bank Account (which goes directly into the Warjish Fund). Official tracking begins strictly at <strong>12:00 AM (local standard time) on the immediate following Monday</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">10.2 Case-by-Case Entry Fee (Commissioner Authority):</strong> There is no fixed entry fee. The applicable joining fee for each new applicant shall be determined on a <strong>case-by-case basis by the Warjish Commissioners</strong>, whose decision is final and non-negotiable.
+      </div>
+      <div class="clause">
+        <strong class="title">10.3 Second-Half Cycle Induction (Late-Entry Premium):</strong> Standard inductions occur during the first half of an evaluation cycle. An applicant may be permitted to join during the <strong>second half of an active payout cycle</strong> (or after <strong>January 15, 2027</strong> for the inaugural cycle) <strong>only if he pays a higher joining fee than usual</strong>, as determined case-by-case by the Commissioners to offset his reduced exposure to daily fines. Once inducted, he holds full, equal eligibility for that cycle's Top-5 pro-rata payout.
+      </div>
+      <div class="clause">
+        <strong class="title">10.4 Zero Cherry-Picking of Start Dates:</strong> Once the Entry Fee is received, the applicant's start date is locked to the immediate next Monday. Applicants may not postpone or cherry-pick their start date due to travel, events, or workload.
+      </div>
+    </article>
+
+    <article id="art11">
+      <div class="article-header">
+        <span class="article-num">Article 11</span>
+        <h2>The Warjish Kitty &amp; Weekly Group Sessions</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">11.1 Weekly Group Workout Mandate:</strong> Under the <strong>Warjish Kitty</strong> initiative, a collective group workout session shall be conducted <strong>once every calendar week</strong> to foster camaraderie, competitive intensity, and shared accountability.
+      </div>
+      <div class="clause">
+        <strong class="title">11.2 Rotating Host &amp; Mandatory Participation:</strong> Every calendar week, one Warjisher shall be designated as the <strong>Host</strong> on a strict rotational basis so every member gets a turn. The Host <strong>must also perform the workout alongside the group</strong>. There is <strong>no judge or referee</strong> during the workout; every Warjisher is bound by self-accountability and peer enforcement.
+      </div>
+      <div class="clause">
+        <strong class="title">11.3 Date &amp; Venue Selection (70% Quorum &amp; WhatsApp Poll):</strong>
+        <ul>
+          <li><strong>Voting Responsibility:</strong> The Host shall select the venue and conduct an official <strong>availability poll in the WhatsApp group</strong> to finalize a date convenient to the group.</li>
+          <li><strong>Minimum 70% Attendance Threshold:</strong> A date shall be finalized <strong>only if at least 70% of active Warjishers</strong> confirm their availability on that date.</li>
+          <li><strong>Flexible Weekly Day:</strong> The Kitty day may vary from week to week and need not be fixed to a particular day, provided the 70% attendance quorum is met.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">11.4 Workout Publication &amp; Private Exercise Variations:</strong>
+        <ul>
+          <li><strong>Prompt Release:</strong> Once the participating members, date, and venue are finalized, the Host shall post the workout in the WhatsApp group <strong>as soon as possible (ASAP)</strong>.</li>
+          <li><strong>Private DM Substitutions Only:</strong> If any Warjisher is unable to perform a specific exercise in the circuit, he must <strong>personally message the Host</strong> to obtain an alternate exercise exclusively for himself. Individual substitutions shall <strong>not</strong> be posted in the main group.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <strong>11.5 Punctuality Standard, Grace Window Penalty &amp; Direct Prize Split:</strong>
+        <ul>
+          <li><strong>No Backing Out:</strong> Once a Warjisher confirms availability and the date is finalized, he cannot back out.</li>
+          <li><strong>Strict "Workout Floor" Rule:</strong> Reaching on time means physically stepping onto the <strong>workout space/floor</strong> on time. Excuses such as <em>"I was in the parking lot"</em> or <em>"I was in the changing room"</em> shall <strong>not</strong> count as reaching on time.</li>
+          <li><strong>No-Show / &gt;15-Minute Late Penalty:</strong> If a confirmed Warjisher misses the session or reaches the workout space <strong>more than 15 minutes late</strong> due to any reason (except a <strong>pre-informed emergency</strong>), he shall pay an immediate fine of <strong>&rupee;500</strong>.</li>
+          <li><strong>15-Minute Grace Window ("Last Man In" Penalty):</strong> Within the 15-minute grace window after the scheduled start time, the <strong>last confirmed Warjisher to arrive on the workout floor</strong> shall also pay a <strong>&rupee;500 fine</strong> and shall not be entitled to any prize money. <em>(If everyone reaches the workout floor at or before the scheduled start time, no fine applies.)</em></li>
+          <li><strong>Direct Peer Distribution (Separate from Warjish Fund):</strong> Fines collected during a Kitty session shall <strong>not</strong> form part of the Warjish Fund and shall be distributed <strong>equally among all present Warjishers (excluding all fine-givers)</strong>.</li>
+        </ul>
+      </div>
+      <div class="callout gold">
+        <strong>11.6 Expense Sharing (Voted-In Kitty Split):</strong> Any expenses incurred in arranging or hosting the weekly group workout session (such as venue/turf booking fees, equipment rentals, or refreshments) shall be borne <strong>equally by all Warjishers who voted/confirmed in for that session</strong>—regardless of whether they attended, arrived late, or arrived on time <em>(except in cases of pre-informed genuine emergencies)</em>.
+      </div>
+      <div class="clause" style="margin-top: 0.95rem;">
+        <strong class="title">11.7 Floor Solidarity &amp; Moral Responsibility:</strong> Warjishers who complete their workout earlier than the rest of the group are strongly advised <strong>not to leave the workout floor</strong> (unless facing a personal emergency). While not mandatory, staying on the floor to motivate and push fellow Warjishers is considered every member's <strong>moral responsibility</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">11.8 Sunday Kitty Compensatory Rest-Day Rule:</strong> In the event the chosen and finalized Warjish Kitty workout day falls on a <strong>Sunday</strong>, the immediately following <strong>Monday</strong> shall be designated as the <strong>official rest day exclusively for the Warjishers who physically attended that Sunday session</strong> (as they forfeited their standard rest day during that calendar week). Warjishers who merely voted in for the Sunday session but failed to attend shall <strong>not</strong> be entitled to Monday as a rest day and must complete their regular Monday workout.
+      </div>
+    </article>
+
+    <article id="art12">
+      <div class="article-header">
+        <span class="article-num">Article 12</span>
+        <h2>The Hawaldar Designation &amp; Shame Protocol</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">12.1 Nature of the Designation:</strong> The title of <strong>"Hawaldar"</strong> is formally designated as an official performance-based penalty and mockery badge conferred upon the lowest-performing Warjisher (most missed workout days) of each payout cycle.
+      </div>
+      <div class="clause">
+        <strong class="title">12.2 Current Cycle Vacancy:</strong> Following the honourable relief of the inaugural holder, the post of Hawaldar shall remain <strong>vacant</strong> until the conclusion of the active evaluation cycle on <strong>February 28, 2027</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">12.3 Live Provisional Tagging:</strong> Throughout every active cycle, the Warjisher currently holding the <strong>last rank</strong> on the live leaderboard (highest number of missed workout days; ties broken by highest fines contributed, then Sheet order) shall automatically carry the live provisional <strong>"HAWALDAR ALERT"</strong> badge next to his name.
+      </div>
+      <div class="callout">
+        <strong>12.4 Official Conferment &amp; Header Portrait:</strong> At the end of each evaluation cycle (February 28, 2027, and every subsequent 2-month payout milestone), the Warjisher finishing in <strong>last place</strong> shall be officially conferred the title of <strong>Hawaldar</strong> for the entire duration of the following cycle, and his uniformed portrait shall be featured prominently in the website header until dethroned at the next payout date.
+      </div>
+    </article>
+
+    <!-- NEW MEMBER JOINING FORM -->
+    <section class="tool-panel" id="join-form">
+      <div class="panel-header">
+        <h2>📝 Apply to Join Warjish</h2>
+        <span style="font-size: 0.78rem; color: var(--gold);">Reviewed by Commissioners</span>
+      </div>
+
+      <form id="warjishJoinForm" onsubmit="submitJoinApplication(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="appName">Full Name *</label>
+            <input type="text" id="appName" required placeholder="Your full name" />
+          </div>
+
+          <div class="form-group">
+            <label for="appPhone">WhatsApp Number *</label>
+            <input type="tel" id="appPhone" required placeholder="+91 98XXXXXXXX" />
+          </div>
+
+          <div class="form-group">
+            <label for="appLocation">Current City &amp; Country *</label>
+            <input type="text" id="appLocation" required placeholder="e.g. Lucknow, India" />
+          </div>
+
+          <div class="form-group">
+            <label for="appReferral">Who referred you / vouches for you? *</label>
+            <input type="text" id="appReferral" required placeholder="Name of current Warjisher" />
+          </div>
+
+          <div class="form-group">
+            <label for="appWeight">Current Body Weight (kg) *</label>
+            <input type="number" id="appWeight" required min="30" max="250" step="0.1" placeholder="e.g. 72" />
+          </div>
+
+          <div class="form-group">
+            <label for="appTracker">Do you own a fitness tracker? *</label>
+            <select id="appTracker" required>
+              <option value="">Select an option</option>
+              <option value="Yes">Yes (Apple Watch, Garmin, Amazfit, etc.)</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appConsistency">Current Workout Consistency *</label>
+            <select id="appConsistency" required>
+              <option value="">Select current level</option>
+              <option value="Beginner (0 days)">Beginner (0 days / week)</option>
+              <option value="1–3 days / week">1–3 days / week</option>
+              <option value="4–5 days / week">4–5 days / week</option>
+              <option value="Already 6 days / week">Already training 6 days / week</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appGym">Which gym do you attend / plan to join? <span class="opt">(Optional)</span></label>
+            <input type="text" id="appGym" placeholder="Gym name (optional)" />
+          </div>
+
+          <div class="form-group full">
+            <label for="appWhy">Why do you want to join Warjish? <span class="opt">(Optional)</span></label>
+            <textarea id="appWhy" rows="2" placeholder="Optional — tell the Commissioners what motivates you"></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="appHawaldar">What makes you confident you won't become the next Hawaldar? *</label>
+            <input type="text" id="appHawaldar" required placeholder="Make your case..." />
+          </div>
+        </div>
+
+        <!-- 2 Compiled Mandatory Checkboxes -->
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkRules" required />
+            <span>I have read <strong>The Warjish Constitution</strong> and agree to the mandatory 6 days/week (Mon–Sat) schedule, ₹500/day missed fine, 200-burpee (90 min) once-per-week cap, and the under-60 kg (60 min) / standard (90 min) duration rules.</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkConduct" required />
+            <span>I accept that <strong>verbal roasting/abuse</strong> is strictly motivational (Article 6), and I agree to the <strong>Surrender Ritual (2 loud claps)</strong> and lifetime mockery if I ever voluntarily resign (Article 8).</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit-app" id="submitAppBtn">Submit Application</button>
+        <div class="form-status" id="appFormStatus"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Your live Google Apps Script Web App URL
+    const VISITOR_LOGGER_URL = "https://script.google.com/macros/s/AKfycbzt-Of0uEhJ9CFUjwOMuTsOmSEmLAIWZ4efqOz22FrDkxVDyMbZpxl32qCCc-qwo-k/exec";
+
+    // Header Gallery Photos (Uncropped)
+    const HERO_IMAGES = [
+      {
+        src: "https://lh3.googleusercontent.com/d/1SKjKGA9bT02jfb5hqhGm87BkeTVeTGHw",
+        alt: "The Warjish Commissioners"
+      }
+    ];
+
+    function renderHeroGallery() {
+      const gallery = document.getElementById("heroGallery");
+      if (!gallery) return;
+      if (HERO_IMAGES.length > 1) gallery.classList.add("multi");
+      gallery.innerHTML = HERO_IMAGES.map(img => `
+        <div class="hero-photo-card">
+          <img src="${img.src}" alt="${img.alt}" />
+        </div>
+      `).join("");
+    }
+    renderHeroGallery();
+
+    // --- Single Official Meme (Fetches first link from "OFFICIAL MEME" tab via Apps Script doGet) ---
+    function pauseAnthemForMeme() {
+      if (typeof audioEl !== "undefined" && audioEl && !audioEl.paused) {
+        manuallyPaused = true;
+        audioEl.pause();
+        syncPlayerUI();
+      }
+    }
+
+    // Pause anthem when the user clicks/taps inside the meme iframe
+    window.addEventListener("blur", function () {
+      setTimeout(function () {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === "IFRAME" && activeEl.closest(".meme-card")) {
+          pauseAnthemForMeme();
+        }
+      }, 0);
+    });
+
+    function toInstagramEmbedUrl(rawUrl) {
+      if (!rawUrl) return "";
+      const match = rawUrl.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
+      if (match && match[1]) {
+        return `https://www.instagram.com/reel/${match[1]}/embed/`;
+      }
+      try {
+        const clean = rawUrl.split("?")[0].replace(/\/+$/, "");
+        return clean.endsWith("/embed") ? clean + "/" : clean + "/embed/";
+      } catch (e) {
+        return rawUrl;
+      }
+    }
+
+    async function loadOfficialMeme() {
+      const container = document.getElementById("officialMemeContainer");
+      const badge = document.getElementById("memeStatusBadge");
+      if (!container || !badge) return;
+
+      try {
+        const url = `${VISITOR_LOGGER_URL}?sheet=${encodeURIComponent("OFFICIAL MEME")}&t=${Date.now()}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Failed to load meme");
+        const data = await res.json();
+
+        if (!data.items || data.items.length === 0) {
+          badge.textContent = "No link yet";
+          container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem; padding: 1.5rem; text-align: center;">Paste an Instagram reel link into the <strong>OFFICIAL MEME</strong> tab in your Google Sheet to display it here.</div>`;
+          return;
+        }
+
+        const item = data.items[0];
+        const embedUrl = toInstagramEmbedUrl(item.url);
+
+        const card = document.createElement("div");
+        card.className = "meme-card";
+        card.innerHTML = `
+          <div class="meme-frame-wrap">
+            <iframe
+              src="${embedUrl}"
+              sandbox="allow-scripts allow-same-origin allow-presentation"
+              allowtransparency="true"
+              allowfullscreen="true"
+              scrolling="no"
+              loading="lazy"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              title="Official Warjish Meme">
+            </iframe>
+          </div>
+          ${item.caption ? `<div class="meme-caption">${item.caption}</div>` : ""}
+        `;
+
+        card.addEventListener("pointerdown", pauseAnthemForMeme);
+        container.innerHTML = "";
+        container.appendChild(card);
+
+        badge.textContent = "Live";
+      } catch (err) {
+        badge.textContent = "Sync pending";
+        container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.88rem; padding: 1.5rem; text-align: center;">Could not load meme yet. Make sure the tab is named <strong>OFFICIAL MEME</strong> and <code>doGet</code> is deployed in Apps Script.</div>`;
+      }
+    }
+
+    // --- Silent Visitor Logger (Captures UTM Source, Medium, Member Param & Device) ---
+    (function logVisitSilently() {
+      if (!VISITOR_LOGGER_URL || VISITOR_LOGGER_URL.indexOf("http") !== 0) return;
+
+      try {
+        if (sessionStorage.getItem("warjish_visit_logged") === "1") return;
+      } catch (e) {}
+
+      function extractTrackingParams() {
+        const params = new URLSearchParams(window.location.search);
+        let member = params.get("member") || params.get("user") || "";
+        let utmSource = params.get("utm_source") || params.get("source") || "";
+        let utmMedium = params.get("utm_medium") || "";
+
+        if (document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            const refParams = refUrl.searchParams;
+            if (!member) member = refParams.get("member") || refParams.get("user") || "";
+            if (!utmSource) utmSource = refParams.get("utm_source") || refParams.get("source") || "";
+            if (!utmMedium) utmMedium = refParams.get("utm_medium") || "";
+
+            if (!utmSource) {
+              const host = refUrl.hostname.toLowerCase();
+              if (host.includes("instagram.com")) utmSource = "instagram";
+              else if (host.includes("whatsapp.com") || host.includes("wa.me")) utmSource = "whatsapp";
+              else if (host.includes("facebook.com")) utmSource = "facebook";
+              else if (host.includes("google.")) utmSource = "google";
+              else if (!host.includes("sites.google.com") && !host.includes("googleusercontent.com")) {
+                utmSource = host;
+              }
+            }
+          } catch (err) {}
+        }
+
+        return {
+          member: member.trim() || "Anonymous",
+          utm_source: utmSource.trim() || "direct",
+          utm_medium: utmMedium.trim() || "none"
+        };
+      }
+
+      function detectDeviceDetails() {
+        const ua = navigator.userAgent || "";
+        let device = "Desktop";
+        if (/iPad|Tablet/i.test(ua)) device = "Tablet";
+        else if (/Mobi|Android|iPhone|iPod/i.test(ua)) device = "Mobile";
+
+        let platform = "Unknown";
+        if (/iPhone|iPad|iPod/i.test(ua)) platform = "iOS";
+        else if (/Android/i.test(ua)) platform = "Android";
+        else if (/Windows/i.test(ua)) platform = "Windows";
+        else if (/Mac OS X/i.test(ua)) platform = "macOS";
+        else if (/Linux/i.test(ua)) platform = "Linux";
+
+        return {
+          device: device,
+          platform: platform,
+          screen: `${window.screen.width}x${window.screen.height}`
+        };
+      }
+
+      const tracking = extractTrackingParams();
+      const deviceInfo = detectDeviceDetails();
+
+      const payload = {
+        member: tracking.member,
+        utm_source: tracking.utm_source,
+        utm_medium: tracking.utm_medium,
+        device: deviceInfo.device,
+        platform: deviceInfo.platform,
+        screen: deviceInfo.screen,
+        referrer: document.referrer || "Direct"
+      };
+
+      fetch(VISITOR_LOGGER_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        try {
+          sessionStorage.setItem("warjish_visit_logged", "1");
+        } catch (e) {}
+      }).catch(() => {});
+    })();
+
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?output=csv";
+
+    const CYCLE_1_SNAPSHOT = {
+      "Jayant": { misses: 1, fund: 500 },
+      "Vaibhav": { misses: 0, fund: 0 },
+      "Akshat": { misses: 1, fund: 500 },
+      "Ayush": { misses: 0, fund: 0 },
+      "Saurabh": { misses: 0, fund: 0 },
+      "Jatan": { misses: 1, fund: 500 },
+      "Atal": { misses: 1, fund: 200 },
+      "Raj": { misses: 2, fund: 400 },
+      "Harshit": { misses: 0, fund: 0 }
+    };
+
+    // Official Synced Lyrics for "The Rule of Warjish"
+    const ANTHEM_LYRICS = [
+      { weight: 1.0, text: "(Warjish framework)" },
+      { weight: 1.2, text: "The code is written" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.0, text: "Yahi toh hamari shaan hai" },
+      { weight: 1.0, text: "Bound by the law we never fall" },
+      { weight: 1.0, text: "Together standing ten feet tall" },
+      { weight: 1.0, text: "Warjish hamari jaan hai" },
+      { weight: 1.0, text: "Sada ye hi imaan hai" },
+      { weight: 1.0, text: "We write the future in the code" },
+      { weight: 1.1, text: "Walk on this bright and steady road" },
+      { weight: 1.0, text: "Warjish hamari dhaal hai" },
+      { weight: 1.0, text: "Qanoon ka ye nizaam hai" },
+      { weight: 1.0, text: "We stand as one under the sun" },
+      { weight: 1.0, text: "For legal truth the race is run" },
+      { weight: 1.0, text: "Har ek line mein jaan hai" },
+      { weight: 1.0, text: "Ye framework hamari shaan hai" },
+      { weight: 1.0, text: "The structure holds the order gold" },
+      { weight: 1.0, text: "A story that must now be told" },
+      { weight: 1.0, text: "No chaos in this sacred space" },
+      { weight: 1.0, text: "We find our power and our place" },
+      { weight: 1.0, text: "Sawaal ka jawaab hai" },
+      { weight: 1.1, text: "Ye framework lajawaab hai" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.0, text: "Yahi toh hamari shaan hai" },
+      { weight: 1.0, text: "Bound by the law we never fall" },
+      { weight: 1.0, text: "Together standing ten feet tall" },
+      { weight: 1.0, text: "Warjish hamari jaan hai" },
+      { weight: 1.0, text: "Sada ye hi imaan hai" },
+      { weight: 1.0, text: "We write the future in the code" },
+      { weight: 1.1, text: "Walk on this bright and steady road" },
+      { weight: 1.0, text: "Written down in black and white" },
+      { weight: 1.0, text: "We stand for order and the right" },
+      { weight: 1.0, text: "No compromise and no deceit" },
+      { weight: 1.0, text: "We will not ever face defeat" },
+      { weight: 1.0, text: "The framework stands and holds the ground" },
+      { weight: 1.1, text: "The truest strength that we have found" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.0, text: "Yahi toh hamari shaan hai" },
+      { weight: 1.0, text: "Bound by the law we never fall" },
+      { weight: 1.0, text: "Together standing ten feet tall" },
+      { weight: 1.0, text: "Warjish hamari jaan hai" },
+      { weight: 1.0, text: "Sada ye hi imaan hai" },
+      { weight: 1.0, text: "We write the future in the code" },
+      { weight: 1.1, text: "Walk on this bright and steady road" },
+      { weight: 1.0, text: "Warjish stands forever true" },
+      { weight: 1.0, text: "For me and always for you" },
+      { weight: 1.0, text: "Yahi hamari reet hai" },
+      { weight: 1.0, text: "Is qanoon mein hi jeet hai" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.4, text: "Warjish hamara kaam hai" }
+    ];
+
+    const TOTAL_LYRIC_WEIGHT = ANTHEM_LYRICS.reduce((acc, item) => acc + item.weight, 0);
+
+    let members = [];
+    let joiningFeesTotal = 0;
+    let currentCycleInfo = null;
+
+    // --- Audio Autoplay, Welcome Splash Unlock, Play/Pause & Time-Synced Lyrics ---
+    const audioEl = document.getElementById("warjishAudio");
+    const entryGate = document.getElementById("entryGate");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const statusText = document.getElementById("anthemStatusText");
+    const lyricsOverlay = document.getElementById("lyricsOverlay");
+    const lyricsLineText = document.getElementById("lyricsLineText");
+    let manuallyPaused = false;
+    let lastShownLine = "";
+
+    function updateSyncedLyricLine() {
+      const duration = audioEl.duration;
+      if (!duration || isNaN(duration) || duration <= 0) return;
+
+      const introOffset = Math.min(2.0, duration * 0.02);
+      const outroCutoff = duration - Math.min(2.0, duration * 0.02);
+      const activeSpan = Math.max(1, outroCutoff - introOffset);
+      const current = audioEl.currentTime;
+
+      if (current < introOffset) {
+        setLyricText(ANTHEM_LYRICS[0].text);
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, (current - introOffset) / activeSpan));
+      const targetWeight = progress * TOTAL_LYRIC_WEIGHT;
+
+      let cumulative = 0;
+      for (let i = 0; i < ANTHEM_LYRICS.length; i++) {
+        cumulative += ANTHEM_LYRICS[i].weight;
+        if (targetWeight <= cumulative || i === ANTHEM_LYRICS.length - 1) {
+          setLyricText(ANTHEM_LYRICS[i].text);
+          break;
+        }
+      }
+    }
+
+    function setLyricText(text) {
+      if (text !== lastShownLine) {
+        lastShownLine = text;
+        lyricsLineText.textContent = text;
+      }
+    }
+
+    function syncPlayerUI() {
+      const isPlaying = !audioEl.paused && !audioEl.ended;
+      if (isPlaying) {
+        playPauseBtn.textContent = "Pause";
+        statusText.textContent = "🔊 The Rule of Warjish";
+        lyricsOverlay.classList.add("active");
+        entryGate.classList.add("hidden");
+        updateSyncedLyricLine();
+      } else {
+        playPauseBtn.textContent = "Play";
+        statusText.textContent = audioEl.ended ? "🎵 Anthem Ended" : "🎵 The Rule of Warjish";
+        lyricsOverlay.classList.remove("active");
+      }
+    }
+
+    audioEl.addEventListener("timeupdate", updateSyncedLyricLine);
+    audioEl.addEventListener("loadedmetadata", updateSyncedLyricLine);
+    audioEl.addEventListener("play", syncPlayerUI);
+    audioEl.addEventListener("playing", syncPlayerUI);
+    audioEl.addEventListener("pause", syncPlayerUI);
+    audioEl.addEventListener("ended", syncPlayerUI);
+
+    function enterSiteWithAnthem() {
+      entryGate.classList.add("hidden");
+      manuallyPaused = false;
+      audioEl.play().then(syncPlayerUI).catch(err => {
+        console.error("Playback error:", err);
+        syncPlayerUI();
+      });
+    }
+
+    function trySilentAutoplay() {
+      if (manuallyPaused || !audioEl.paused) return;
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          syncPlayerUI();
+        }).catch(() => {
+          syncPlayerUI();
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      if (audioEl.paused || audioEl.ended) {
+        if (audioEl.ended) audioEl.currentTime = 0;
+        manuallyPaused = false;
+        audioEl.play().then(syncPlayerUI).catch(err => {
+          statusText.textContent = "⚠️ Audio unavailable";
+          console.error(err);
+        });
+      } else {
+        manuallyPaused = true;
+        audioEl.pause();
+        syncPlayerUI();
+      }
+    }
+
+    window.addEventListener("load", trySilentAutoplay);
+
+    // --- Cycle & Leaderboard Logic ---
+    function getISTTodayMidnight() {
+      const now = new Date();
+      const istString = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const [y, m, d] = istString.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function formatShortDate(utcDate) {
+      return utcDate.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC"
+      });
+    }
+
+    function computeDistributionCycle() {
+      const todayIST = getISTTodayMidnight();
+
+      let cycleStart = new Date(Date.UTC(2026, 11, 1));
+      let cycleEnd = new Date(Date.UTC(2027, 1, 28));
+      let cycleNumber = 1;
+
+      while (todayIST.getTime() > cycleEnd.getTime()) {
+        cycleNumber++;
+        const nextStartYear = cycleEnd.getUTCFullYear();
+        const nextStartMonth = cycleEnd.getUTCMonth() + 1;
+        cycleStart = new Date(Date.UTC(nextStartYear, nextStartMonth, 1));
+        cycleEnd = new Date(Date.UTC(nextStartYear, nextStartMonth + 2, 0));
+      }
+
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const daysLeft = Math.max(0, Math.round((cycleEnd.getTime() - todayIST.getTime()) / msPerDay));
+
+      return {
+        cycleNumber,
+        cycleStart,
+        cycleEnd,
+        daysLeft,
+        windowLabel: `${formatShortDate(cycleStart)} – ${formatShortDate(cycleEnd)}`,
+        payoutLabel: `${formatShortDate(cycleEnd)} (Top 5)`
+      };
+    }
+
+    function updateCountdownUI() {
+      currentCycleInfo = computeDistributionCycle();
+
+      document.getElementById("headerPayoutDate").textContent = currentCycleInfo.payoutLabel;
+      document.getElementById("cycleWindowDisplay").textContent = currentCycleInfo.windowLabel;
+
+      const daysEl = document.getElementById("daysLeftDisplay");
+      if (currentCycleInfo.daysLeft === 0) {
+        daysEl.textContent = "Payout Today!";
+      } else if (currentCycleInfo.daysLeft === 1) {
+        daysEl.textContent = "1 Day Left";
+      } else {
+        daysEl.textContent = `${currentCycleInfo.daysLeft} Days Left`;
+      }
+    }
+
+    function parseCSVRow(row) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < row.length; i++) {
+        const char = row[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function isJoiningFeeRow(label) {
+      const normalized = label.toLowerCase().replace(/[^a-z]/g, "");
+      return normalized === "joiningfee" || normalized === "joiningfees" || normalized === "entryfee" || normalized === "entryfees";
+    }
+
+    function computeRankedPayouts(totalFund) {
+      const sorted = [...members].sort((a, b) => a.misses - b.misses || a.fundBalance - b.fundBalance || a.id - b.id);
+      const n = sorted.length;
+      if (n === 0) return [];
+
+      const totalSlots = Math.min(5, n);
+      const slotPct = 100 / totalSlots;
+      const sharesPct = new Array(n).fill(0);
+
+      let i = 0;
+      let slotsRemaining = totalSlots;
+      while (i < n && slotsRemaining > 0) {
+        let j = i;
+        while (j + 1 < n && sorted[j + 1].misses === sorted[i].misses) {
+          j++;
+        }
+        const groupSize = j - i + 1;
+        const isBoundaryTie = groupSize > slotsRemaining;
+        const slotsAllocated = Math.min(groupSize, slotsRemaining);
+        const eachPct = (slotsAllocated * slotPct) / groupSize;
+
+        for (let k = i; k <= j; k++) {
+          sharesPct[k] = { pct: eachPct, isTiedSplit: isBoundaryTie };
+        }
+        slotsRemaining -= slotsAllocated;
+        i = j + 1;
+      }
+
+      const anyMissesExist = sorted.some(m => m.misses > 0);
+      const lastIndex = n - 1;
+
+      return sorted.map((m, idx) => {
+        const shareInfo = sharesPct[idx] || { pct: 0, isTiedSplit: false };
+        const payoutAmount = Math.round((totalFund * shareInfo.pct) / 100);
+        const isHawaldar = anyMissesExist && idx === lastIndex && m.misses > 0;
+        return {
+          ...m,
+          rank: idx + 1,
+          sharePct: shareInfo.pct,
+          isTiedSplit: shareInfo.isTiedSplit,
+          payoutAmount,
+          isHawaldar
+        };
+      });
+    }
+
+    async function initTracker() {
+      updateCountdownUI();
+
+      const badge = document.getElementById("syncModeBadge");
+      const tbody = document.getElementById("leaderboardBody");
+      const noticeBanner = document.getElementById("resetNoticeBanner");
+      badge.textContent = "Syncing with Sheet...";
+
+      try {
+        const fetchUrl = `${SHEET_CSV_URL}&t=${Date.now()}`;
+        const res = await fetch(fetchUrl);
+        if (!res.ok) throw new Error("Network response was not ok");
+        const csvText = await res.text();
+        const lines = csvText.trim().split(/\r?\n/).slice(1);
+
+        let rawMembers = [];
+        let sheetJoiningFees = 0;
+
+        lines.forEach((line, i) => {
+          const cols = parseCSVRow(line);
+          const name = (cols[0] || "").trim();
+          if (!name || name.toLowerCase() === "total") return;
+
+          const amount = parseFloat((cols[2] || "0").replace(/[₹,\s]/g, "")) || 0;
+
+          if (isJoiningFeeRow(name)) {
+            sheetJoiningFees += amount;
+            return;
+          }
+
+          rawMembers.push({
+            id: i + 1,
+            name: name,
+            misses: parseInt((cols[1] || "0").replace(/,/g, "")) || 0,
+            fundBalance: amount
+          });
+        });
+
+        let autoResetApplied = false;
+        if (currentCycleInfo.cycleNumber > 1 && rawMembers.length > 0) {
+          const matchesCycle1Snapshot = rawMembers.every(m => {
+            const snap = CYCLE_1_SNAPSHOT[m.name];
+            return snap && snap.misses === m.misses && snap.fund === m.fundBalance;
+          });
+
+          if (matchesCycle1Snapshot) {
+            rawMembers = rawMembers.map(m => ({ ...m, misses: 0, fundBalance: 0 }));
+            sheetJoiningFees = 0;
+            autoResetApplied = true;
+          }
+        }
+
+        members = rawMembers;
+        joiningFeesTotal = sheetJoiningFees;
+
+        if (members.length === 0) {
+          badge.textContent = "⚠️ Sheet Empty";
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 1.5rem;">No Warjishers found in the Google Sheet yet.</td></tr>`;
+          return;
+        }
+
+        if (autoResetApplied) {
+          noticeBanner.style.display = "block";
+          noticeBanner.innerHTML = `✅ <strong>Cycle ${currentCycleInfo.cycleNumber} Active:</strong> Previous cycle funds were distributed and the Warjish Fund has reset to <strong>₹0</strong>.`;
+        } else {
+          noticeBanner.style.display = "none";
+        }
+
+        badge.textContent = `🔒 Live (${members.length} Warjishers)`;
+        renderLeaderboard();
+      } catch (err) {
+        console.error("Failed to fetch Google Sheet CSV:", err);
+        badge.textContent = "⚠️ Sync Error";
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--accent); padding: 1.5rem;">Failed to load data from the Committee Google Sheet. Check internet or sheet publish settings.</td></tr>`;
+      }
+    }
+
+    function formatPct(pct) {
+      return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+    }
+
+    function renderLeaderboard() {
+      const penaltiesTotal = members.reduce((sum, m) => sum + m.fundBalance, 0);
+      const totalFund = penaltiesTotal + joiningFeesTotal;
+      const ranked = computeRankedPayouts(totalFund);
+
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = "";
+
+      ranked.forEach((m) => {
+        const isWinner = m.sharePct > 0;
+        const tr = document.createElement("tr");
+        if (m.isHawaldar) {
+          tr.classList.add("hawaldar-row");
+        } else if (isWinner) {
+          tr.classList.add("top-five");
+        }
+
+        let tagHTML = "";
+        if (m.isHawaldar) {
+          tagHTML = '<span class="hawaldar-pill">🚨 HAWALDAR ALERT</span>';
+        } else if (isWinner) {
+          const label = m.isTiedSplit ? `TIED • ${formatPct(m.sharePct)}` : `TOP 5 • ${formatPct(m.sharePct)}`;
+          tagHTML = `<span class="top5-pill">${label}</span>`;
+        }
+
+        const payoutHTML = isWinner
+          ? `<td class="payout-cell">₹${m.payoutAmount.toLocaleString('en-IN')} <span style="font-size:0.74rem; opacity:0.85;">(${formatPct(m.sharePct)})</span></td>`
+          : `<td class="payout-cell zero">₹0</td>`;
+
+        tr.innerHTML = `
+          <td><span class="rank-badge">${m.rank}</span></td>
+          <td>
+            <span class="member-name">${m.name}</span>
+            ${tagHTML}
+          </td>
+          <td><strong>${m.misses}</strong> ${m.misses === 1 ? 'day' : 'days'}</td>
+          <td style="color: ${m.fundBalance > 0 ? 'var(--accent)' : 'var(--green)'}; font-weight:700;">₹${m.fundBalance.toLocaleString('en-IN')}</td>
+          ${payoutHTML}
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const fullSlotShare = Math.floor(totalFund * 0.2);
+
+      document.getElementById("totalFundDisplay").textContent = "₹" + totalFund.toLocaleString("en-IN");
+      document.getElementById("joiningFeesDisplay").textContent = "₹" + joiningFeesTotal.toLocaleString("en-IN");
+      document.getElementById("perWinnerDisplay").textContent = "₹" + fullSlotShare.toLocaleString("en-IN");
+
+      document.getElementById("fundBreakdownNote").innerHTML =
+        `Fund Composition: <strong>₹${penaltiesTotal.toLocaleString("en-IN")}</strong> (Fines &amp; Penalties) + ` +
+        `<strong>₹${joiningFeesTotal.toLocaleString("en-IN")}</strong> (Joining Fees Received) = ` +
+        `<strong>₹${totalFund.toLocaleString("en-IN")}</strong> Total Pool`;
+    }
+
+    function shareStandingsToWhatsApp() {
+      if (members.length === 0) return;
+
+      const penaltiesTotal = members.reduce((sum, m) => sum + m.fundBalance, 0);
+      const totalFund = penaltiesTotal + joiningFeesTotal;
+      const ranked = computeRankedPayouts(totalFund);
+
+      let msg = `*🏆 WARJISH LIVE STANDINGS 🏆*\n`;
+      msg += `⏳ *Distribution Countdown:* ${currentCycleInfo.daysLeft} days left (${formatShortDate(currentCycleInfo.cycleEnd)})\n`;
+      msg += `💰 *Total Warjish Fund:* ₹${totalFund.toLocaleString('en-IN')} (Fines: ₹${penaltiesTotal.toLocaleString('en-IN')} + Joining Fees: ₹${joiningFeesTotal.toLocaleString('en-IN')})\n\n`;
+
+      ranked.forEach((m) => {
+        const isWinner = m.sharePct > 0;
+        const badge = m.isHawaldar ? "🚨" : (isWinner ? "🥇" : "💀");
+        const suffix = m.isHawaldar
+          ? " *[HAWALDAR ALERT]*"
+          : (isWinner ? ` *(Est. Payout: ₹${m.payoutAmount.toLocaleString('en-IN')} / ${formatPct(m.sharePct)})*` : "");
+        msg += `${m.rank}. ${badge} *${m.name}*${suffix}: ${m.misses} missed ${m.misses === 1 ? 'day' : 'days'} (Paid: ₹${m.fundBalance.toLocaleString('en-IN')})\n`;
+      });
+
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    // --- New Member Joining Form Submission & Popup Handler ---
+    function closeSuccessPopupAndReset() {
+      document.getElementById("successPopup").classList.remove("active");
+      document.getElementById("warjishJoinForm").reset();
+      const statusEl = document.getElementById("appFormStatus");
+      statusEl.className = "form-status";
+      statusEl.style.display = "none";
+    }
+
+    function submitJoinApplication(event) {
+      event.preventDefault();
+
+      const btn = document.getElementById("submitAppBtn");
+      const statusEl = document.getElementById("appFormStatus");
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      statusEl.className = "form-status";
+      statusEl.style.display = "none";
+
+      const payload = {
+        type: "application",
+        fullName: document.getElementById("appName").value.trim(),
+        whatsapp: document.getElementById("appPhone").value.trim(),
+        location: document.getElementById("appLocation").value.trim(),
+        referredBy: document.getElementById("appReferral").value.trim(),
+        weightKg: document.getElementById("appWeight").value.trim(),
+        hasTracker: document.getElementById("appTracker").value,
+        gym: document.getElementById("appGym").value.trim(),
+        consistency: document.getElementById("appConsistency").value,
+        whyJoin: document.getElementById("appWhy").value.trim(),
+        hawaldarConfidence: document.getElementById("appHawaldar").value.trim(),
+        agreedAll: document.getElementById("chkRules").checked && document.getElementById("chkConduct").checked
+      };
+
+      fetch(VISITOR_LOGGER_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        document.getElementById("successPopup").classList.add("active");
+      })
+      .catch(() => {
+        statusEl.className = "form-status error";
+        statusEl.style.display = "block";
+        statusEl.textContent = "⚠️ Could not submit right now. Please check your connection and try again.";
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = "Submit Application";
+      });
+    }
+
+    initTracker();
+    loadOfficialMeme();<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Warjish Constitution & Live Tracker</title>
+  <style>
+    :root {
+      --bg-primary: #0b0d10;
+      --bg-card: #14181f;
+      --bg-card-alt: #1b2029;
+      --accent: #ff4d2d;
+      --accent-hover: #e03e20;
+      --gold: #f5b942;
+      --green: #25D366;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #262d3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    /* Welcome Splash Gate (Unlocks Browser Audio Policy on First Tap) */
+    .entry-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(11, 13, 16, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+
+    .entry-gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .entry-gate-card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 2rem 1.5rem;
+      max-width: 390px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .entry-gate-card h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      color: var(--gold);
+    }
+
+    .entry-gate-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.35rem;
+    }
+
+    .entry-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0.9rem 1.5rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 6px 20px rgba(255, 77, 45, 0.4);
+    }
+
+    /* Success Popup Modal */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(11, 13, 16, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .popup-overlay.active {
+      display: flex;
+    }
+
+    .popup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--green);
+      border-radius: 16px;
+      padding: 2rem 1.5rem 1.5rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .popup-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .popup-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .popup-card p {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+
+    .popup-done-btn {
+      width: 100%;
+      background: var(--green);
+      color: #0b0d10;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      min-height: 46px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .popup-done-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Header / Hero */
+    header {
+      background: linear-gradient(180deg, #1a1212 0%, var(--bg-primary) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.25rem 1rem 1.85rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 77, 45, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(255, 77, 45, 0.4);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 5vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 1rem;
+      font-size: 0.98rem;
+    }
+
+    /* Instagram Follow Pill Button */
+    .insta-follow-wrap {
+      margin: 0 auto 1.4rem;
+    }
+
+    .insta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.58rem 1.25rem;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      box-shadow: 0 6px 18px rgba(220, 39, 67, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .insta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(220, 39, 67, 0.5);
+    }
+
+    .insta-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Full Uncropped Multi-Photo Header Gallery */
+    .hero-gallery {
+      max-width: 960px;
+      margin: 0 auto 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .hero-gallery.multi {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      align-items: start;
+    }
+
+    .hero-photo-card {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 185, 66, 0.55);
+      background: #0f1217;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .hero-photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .meta-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      text-align: left;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .meta-value {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* Sticky Mobile-Friendly Quick Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 13, 16, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      transition: all 0.2s;
+      display: inline-block;
+      min-height: 38px;
+    }
+
+    nav a:hover, nav a.tool-link {
+      color: var(--text-main);
+      background: var(--bg-card-alt);
+    }
+
+    nav a.tool-link {
+      border: 1px solid rgba(255, 77, 45, 0.45);
+      color: var(--accent);
+      margin-right: 0.25rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 1.5rem auto 0;
+      padding: 0 1rem;
+    }
+
+    /* Quick Stats Strip */
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-card.gold {
+      border-left-color: var(--gold);
+    }
+
+    .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 0.15rem;
+    }
+
+    /* Panels */
+    .tool-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      margin-bottom: 2rem;
+      scroll-margin-top: 62px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Single Official Meme Card */
+    .single-meme-container {
+      display: flex;
+      justify-content: center;
+    }
+
+    .meme-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meme-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: #000;
+    }
+
+    .meme-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .meme-caption {
+      padding: 0.7rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .fund-summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      background: var(--bg-card-alt);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .fund-item span {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.7px;
+      margin-bottom: 0.15rem;
+    }
+
+    .fund-item strong {
+      font-size: 1.14rem;
+      color: var(--gold);
+    }
+
+    .fund-item strong.joining {
+      color: var(--green);
+    }
+
+    .fund-item strong.countdown {
+      color: var(--accent);
+    }
+
+    .fund-breakdown-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+      padding: 0 0.25rem;
+    }
+
+    .fund-breakdown-note strong {
+      color: var(--text-main);
+    }
+
+    .reset-notice {
+      background: rgba(37, 211, 102, 0.08);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* Mobile-Optimized Leaderboard Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.72rem 0.45rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    tr.top-five {
+      background: rgba(245, 185, 66, 0.06);
+    }
+
+    tr.hawaldar-row {
+      background: rgba(255, 77, 45, 0.09);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+      text-align: center;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+    }
+
+    tr.top-five .rank-badge {
+      background: var(--gold);
+      color: #0b0d10;
+    }
+
+    tr.hawaldar-row .rank-badge {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .member-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .top5-pill {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 0.64rem;
+      color: var(--gold);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .hawaldar-pill {
+      display: inline-block;
+      margin-left: 5px;
+      background: rgba(255, 77, 45, 0.2);
+      border: 1px solid rgba(255, 77, 45, 0.55);
+      color: var(--accent);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .payout-cell {
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .payout-cell.zero {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .table-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn-refresh {
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .btn-refresh:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--green);
+      color: #0b0d10;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      min-height: 44px;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Articles */
+    article {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.45rem;
+      margin-bottom: 1.25rem;
+      scroll-margin-top: 62px;
+    }
+
+    .article-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .article-num {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .clause {
+      margin-bottom: 0.95rem;
+      font-size: 0.95rem;
+    }
+
+    .clause:last-child {
+      margin-bottom: 0;
+    }
+
+    .clause strong.title {
+      color: #ffffff;
+    }
+
+    ul {
+      margin: 0.5rem 0 0.75rem 1.25rem;
+      color: #cbd5e1;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+      font-size: 0.94rem;
+    }
+
+    .callout {
+      background: rgba(255, 77, 45, 0.08);
+      border: 1px solid rgba(255, 77, 45, 0.3);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    .callout.gold {
+      background: rgba(245, 185, 66, 0.08);
+      border-color: rgba(245, 185, 66, 0.35);
+    }
+
+    /* Join Warjish Application Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group label .opt {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.76rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.72rem 0.85rem;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+      background: rgba(255, 77, 45, 0.06);
+      border: 1px solid rgba(255, 77, 45, 0.25);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .btn-submit-app {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.9rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      min-height: 48px;
+      transition: background 0.2s;
+    }
+
+    .btn-submit-app:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-submit-app:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .form-status {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+
+    .form-status.error {
+      display: block;
+      color: var(--accent);
+    }
+
+    /* Transparent Synced Lyrics Overlay (Visible ONLY while playing) */
+    .lyrics-overlay {
+      position: fixed;
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 640px);
+      background: rgba(11, 13, 16, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(245, 185, 66, 0.2);
+      border-radius: 999px;
+      padding: 0.36rem 1rem;
+      z-index: 99;
+      pointer-events: none;
+      text-align: center;
+      display: none;
+    }
+
+    .lyrics-overlay.active {
+      display: block;
+    }
+
+    .lyrics-line {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Floating Anthem Control Bar (Play / Pause) */
+    .anthem-bar {
+      position: fixed;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      right: 12px;
+      left: 12px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: rgba(20, 24, 31, 0.95);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 0.45rem 0.65rem 0.45rem 0.95rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .anthem-info {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow: hidden;
+    }
+
+    .anthem-status {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .anthem-controls {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: var(--gold);
+      color: #0b0d10;
+      border: none;
+      border-radius: 999px;
+      padding: 0.38rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      min-height: 32px;
+    }
+
+    .ctrl-btn:hover {
+      background: #ffd166;
+    }
+
+    /* Mobile Responsive Breakpoints (Android & iPhone) */
+    @media (max-width: 768px) {
+      .meta-grid,
+      .highlights {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .fund-summary-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .fund-summary-bar .fund-item:first-child {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 1.5rem 0.85rem 1.35rem;
+      }
+
+      nav {
+        text-align: left;
+      }
+
+      .tool-panel,
+      article {
+        padding: 1.15rem 1rem;
+      }
+
+      th, td {
+        padding: 0.6rem 0.3rem;
+        font-size: 0.82rem;
+      }
+
+      th {
+        font-size: 0.65rem;
+      }
+
+      .table-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-refresh,
+      .btn-whatsapp {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome Tap Splash (Unlocks Browser Audio Policy on First Tap) -->
+  <div class="entry-gate" id="entryGate" onclick="enterSiteWithAnthem()">
+    <div class="entry-gate-card">
+      <h2>The Warjish Constitution</h2>
+      <p>Official Charter &amp; Live Fine Standings</p>
+      <button class="entry-btn" type="button">Enter the RR Free Zone</button>
+    </div>
+  </div>
+
+  <!-- Application Submission Success Popup Modal -->
+  <div class="popup-overlay" id="successPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="popup-card">
+      <div class="popup-icon">✅</div>
+      <h3 id="popupTitle">Form Submitted</h3>
+      <p>Your form is successfully submitted and Warjish Commissioners will get in touch with you shortly and get the payment formalities done.</p>
+      <button type="button" class="popup-done-btn" onclick="closeSuccessPopupAndReset()">DONE</button>
+    </div>
+  </div>
+
+  <!-- Direct MP3 Stream from GitHub -->
+  <audio id="warjishAudio" preload="auto" playsinline>
+    <source src="https://raw.githubusercontent.com/56akshat-a11y/warjish-audio/main/the_rule_of_warjish.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Transparent Synced Lyrics Overlay (Auto-hides when paused or stopped) -->
+  <div class="lyrics-overlay" id="lyricsOverlay">
+    <div class="lyrics-line" id="lyricsLineText">(Warjish framework)</div>
+  </div>
+
+  <!-- Floating Play / Pause Bar -->
+  <div class="anthem-bar">
+    <div class="anthem-info">
+      <span class="anthem-status" id="anthemStatusText">🎵 The Rule of Warjish</span>
+    </div>
+    <div class="anthem-controls">
+      <button class="ctrl-btn" id="playPauseBtn" onclick="togglePlayPause()">Play</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="badge">Official Governing Document &amp; Live Tracker</div>
+    <h1>The Warjish Constitution</h1>
+    <p class="subtitle">Binding Accountability Charter &amp; Missed-Days Tracker for All Active Warjishers</p>
+
+    <!-- Follow Us on Instagram Button -->
+    <div class="insta-follow-wrap">
+      <a class="insta-btn" href="https://www.instagram.com/warjish10?utm_source=ig_web_button_share_sheet&jplx=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+        </svg>
+        Follow Us on Instagram
+      </a>
+    </div>
+
+    <!-- Full Uncropped Header Gallery -->
+    <div class="hero-gallery" id="heroGallery"></div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <span class="meta-label">Effective Date</span>
+        <span class="meta-value">Dec 7, 2026 (Mon)</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Lock-In Expiry</span>
+        <span class="meta-value">Dec 31, 2026</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Next Fund Payout</span>
+        <span class="meta-value" id="headerPayoutDate">Feb 28, 2027</span>
+      </div>
+      <div class="meta-box">
+        <span class="meta-label">Hawaldar Post</span>
+        <span class="meta-value" id="hawaldarStatusBox">Vacant (Decided Feb 28)</span>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#leaderboard" class="tool-link">🏆 Standings</a>
+    <a href="#official-meme" class="tool-link">🎬 Official Meme</a>
+    <a href="#join-form" class="tool-link">📝 Join</a>
+    <a href="#art1">1. Purpose</a>
+    <a href="#art2">2. Schedule</a>
+    <a href="#art3">3. Verification</a>
+    <a href="#art4">4. Fines</a>
+    <a href="#art5">5. Travel &amp; Medical</a>
+    <a href="#art6">6. Abuse Waiver</a>
+    <a href="#art7">7. Warjish Fund</a>
+    <a href="#art8">8. Exit Ritual</a>
+    <a href="#art9">9. Lock-In</a>
+    <a href="#art10">10. Induction</a>
+    <a href="#art11">11. Warjish Kitty</a>
+    <a href="#art12">12. Hawaldar</a>
+  </nav>
+
+  <main>
+    <!-- Key Numbers Strip -->
+    <div class="highlights">
+      <div class="stat-card">
+        <div class="stat-num">6 Days / Wk</div>
+        <div class="stat-desc">Mandatory Mon–Sat workouts (Sun rest)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">₹500 / Miss</div>
+        <div class="stat-desc">Immediate fine to Warjish Bank Account</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">400 kcal / 90m</div>
+        <div class="stat-desc">Under-60 kg (non-tracker): 60m min</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-num">Top 5 Pro-Rata</div>
+        <div class="stat-desc">20% per slot (tied boundary slots split equally)</div>
+      </div>
+    </div>
+
+    <!-- LIVE LEADERBOARD & WARJISH FUND -->
+    <section class="tool-panel" id="leaderboard">
+      <div class="panel-header">
+        <h2>🏆 Live Standings &amp; Fund</h2>
+        <span id="syncModeBadge" style="font-size: 0.78rem; color: var(--text-muted);">Syncing with Sheet...</span>
+      </div>
+
+      <div id="resetNoticeBanner" class="reset-notice"></div>
+
+      <div class="fund-summary-bar">
+        <div class="fund-item">
+          <span>Total Warjish Fund</span>
+          <strong id="totalFundDisplay">₹0</strong>
+        </div>
+        <div class="fund-item">
+          <span>Joining Fees Received</span>
+          <strong id="joiningFeesDisplay" class="joining">₹0</strong>
+        </div>
+        <div class="fund-item">
+          <span>Full Slot Share (20%)</span>
+          <strong id="perWinnerDisplay">₹0</strong>
+        </div>
+        <div class="fund-item">
+          <span>Days to Payout</span>
+          <strong id="daysLeftDisplay" class="countdown">-- Days</strong>
+        </div>
+        <div class="fund-item">
+          <span>Evaluation Cycle</span>
+          <strong id="cycleWindowDisplay" style="color: var(--text-main); font-size: 0.85rem;">Dec 1, 2026 – Feb 28, 2027</strong>
+        </div>
+      </div>
+
+      <div class="fund-breakdown-note" id="fundBreakdownNote">
+        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) = <strong>₹0</strong> Total Pool
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Warjisher</th>
+              <th>Missed</th>
+              <th>Fines Paid</th>
+              <th>Est. Payout</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr>
+              <td colspan="5" style="text-align:center; color: var(--text-muted); padding: 1.5rem;">Loading live roster from Committee Google Sheet...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-actions">
+        <button class="btn-refresh" onclick="initTracker()">🔄 Refresh Sheet Data</button>
+        <button class="btn-whatsapp" onclick="shareStandingsToWhatsApp()">📲 Share Standings to WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- SINGLE OFFICIAL MEME (Auto-synced from Google Sheet tab "OFFICIAL MEME") -->
+    <section class="tool-panel" id="official-meme">
+      <div class="panel-header">
+        <h2>🎬 Official Meme</h2>
+        <span id="memeStatusBadge" style="font-size: 0.78rem; color: var(--text-muted);">Loading meme...</span>
+      </div>
+
+      <div class="single-meme-container" id="officialMemeContainer">
+        <div style="color: var(--text-muted); font-size: 0.9rem; padding: 1.5rem;">Loading Official Meme from Google Sheet...</div>
+      </div>
+    </section>
+
+    <!-- CONSTITUTION ARTICLES -->
+    <article id="art1">
+      <div class="article-header">
+        <span class="article-num">Article 1</span>
+        <h2>Purpose &amp; Definitions</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">1.1 Mission:</strong> The primary objective of <strong>Warjish</strong> is to enforce strict physical fitness accountability, eliminate excuses, and ensure consistent workout discipline among all active male members of the group (hereinafter collectively referred to as <strong>"Warjishers"</strong> or individually as a <strong>"Warjisher"</strong>) through financial penalties, strict verification protocols, and extreme peer pressure.
+      </div>
+      <div class="clause">
+        <strong class="title">1.2 Binding Nature:</strong> By remaining a participant in the "Warjish" WhatsApp group, every Warjisher unconditionally agrees to be bound by all articles, timelines, fines, Committee rulings, and verbal abuse outlined in this Constitution.
+      </div>
+    </article>
+
+    <article id="art2">
+      <div class="article-header">
+        <span class="article-num">Article 2</span>
+        <h2>The Workout Schedule &amp; Extra Credit</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">2.1 The Weekly Cycle &amp; Local Time Standard:</strong> The official Warjish week commences on <strong>Monday at 12:00 AM</strong> and concludes on <strong>Sunday at 11:59 PM</strong> according to the <strong>local standard time of the country/jurisdiction in which the Warjisher is currently located</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">2.2 Mandatory Attendance:</strong> Every Warjisher must complete a minimum of <strong>six (6) workout days</strong> per week (Monday through Saturday).
+      </div>
+      <div class="clause">
+        <strong class="title">2.3 Official Rest Day:</strong> <strong>Sunday</strong> is designated as the official rest day, subject to the Sunday Redemption Clause in Article 4.
+      </div>
+      <div class="clause">
+        <strong class="title">2.4 Extra Credit Prohibition:</strong> If a Warjisher completes all six (6) scheduled sessions from Monday to Saturday and chooses to work out on Sunday, it shall be formally recorded as <em>"Good for him."</em> No financial reward, bonus, credit, or carry-forward immunity for future weeks shall be granted.
+      </div>
+    </article>
+
+    <article id="art3">
+      <div class="article-header">
+        <span class="article-num">Article 3</span>
+        <h2>Verification, Trackers &amp; Cut-Off Protocols</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">3.1 Universal Check-In Photo (Mandatory for All):</strong> A live gym <strong>check-in photo</strong> is mandatory at all costs for <strong>every</strong> Warjisher upon entering the gym. Shyness, camera anxiety, or crowded gyms are strictly invalid excuses.
+      </div>
+      <div class="clause">
+        <strong class="title">3.2 Category A — Warjishers WITH Fitness Trackers:</strong>
+        <ul>
+          <li><strong>Telemetry Proof:</strong> Must post a post-workout screenshot of their fitness tracker data in the group.</li>
+          <li><strong>400-Calorie Minimum:</strong> Must burn a minimum of <strong>400 active calories</strong> across the entire workout session (strength training and cardio combined).</li>
+          <li><strong>Check-Out Exemption:</strong> Posting a gym check-out photo is <strong>not mandatory</strong> for Warjishers submitting valid fitness tracker data.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">3.3 Category B — Warjishers WITHOUT Fitness Trackers:</strong>
+        <ul>
+          <li><strong>Mandatory Check-Out Photo:</strong> Must post a live <strong>check-out photo</strong> upon leaving the gym, in addition to the mandatory check-in photo.</li>
+          <li><strong>Minimum Duration (General &amp; Under-60 kg Rule):</strong> Must complete a minimum workout duration of <strong>1.5 hours (90 minutes)</strong>, verified by the timestamps between check-in and check-out photos. <strong>Exception:</strong> Warjishers weighing <strong>less than 60 kg</strong> without a fitness tracker must complete a minimum workout duration of <strong>60 minutes (1 hour)</strong> instead of 90 minutes.</li>
+          <li><strong>Standard Local Cut-Off &amp; Late-Night Gym Exception:</strong> All cut-off timings operate in the <strong>local standard time of the country where the Warjisher is physically present</strong>. For standard gyms closing at 10:00 PM local time, check-in photos must be posted <strong>on or before 8:30 PM local time</strong> (or <strong>9:00 PM local time</strong> for qualifying under-60 kg members). A Warjisher may check in later (up to <strong>11:59 PM local time</strong>) <strong>only</strong> if he attends a gym that remains open past 10:00 PM / midnight local time, allowing him to complete his full required session before closing.</li>
+          <li><strong>Midnight Cross-Over Rule:</strong> If a Warjisher checks in on or before <strong>11:59 PM local time</strong> and checks out after 12:00 AM midnight local time upon completing his required session, the workout is credited exclusively to the <strong>calendar day of check-in</strong>, not check-out.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">3.4 Prohibition on "View Once" Media:</strong> All visual proofs (check-in photos, check-out photos, and tracker screenshots) must be sent as <strong>standard, permanent messages</strong>. Sending any proof using WhatsApp's <strong>"View Once"</strong> feature is strictly prohibited and automatically invalidates the workout.
+      </div>
+      <div class="callout">
+        <strong>3.5 Offline / Internet Outage Verification (Conference Call Proof):</strong> In the event a Warjisher is unable to share his check-in photo, check-out photo, or fitness tracker screenshot in the group due to the absence or disruption of internet connectivity, he must initiate a <strong>live conference call</strong> (video calls strongly preferred) with <strong>at least two (2) active Warjishers</strong> as real-time verification proof of his workout.
+      </div>
+    </article>
+
+    <article id="art4">
+      <div class="article-header">
+        <span class="article-num">Article 4</span>
+        <h2>Fines, Refunds &amp; The Burpee Loophole</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">4.1 Standard Monetary Penalty:</strong> Missing any mandatory workout day (or failing any check-in, check-out, duration/cut-off, 400-calorie, non-"View Once", or conference-call verification requirement) incurs an immediate fine of <strong>&rupee;500 per missed day</strong>, payable directly to the designated <strong>Warjish Group Bank Account</strong> before midnight (local standard time of the country the Warjisher is in) of the missed day.
+      </div>
+      <div class="clause">
+        <strong class="title">4.2 The Sunday Redemption Clause (Refund):</strong> If a Warjisher misses a weekday session (e.g., Tuesday) and deposits the &rupee;500 fine, he may reclaim a <strong>100% refund (&rupee;500)</strong> by completing a fully verified gym session on the immediately following <strong>Sunday</strong> (satisfying all applicable Category A or Category B rules).
+      </div>
+      <div class="clause">
+        <strong class="title">4.3 The 200-Burpee Exemption (Once Per Week Limit):</strong>
+        <ul>
+          <li>Instead of paying &rupee;500 for a missed gym day, a Warjisher may execute <strong>200 burpees at home</strong> within a strict time limit of <strong>90 minutes</strong> (verified via permanent video or fitness band tracking).</li>
+          <li>Completing the 200 burpees satisfies the missed day's requirement, allowing the Warjisher to keep his Sunday rest day intact.</li>
+          <li><strong>Strict Cap:</strong> Allowed <strong>only once per calendar week</strong> (except where the Travel No-Gym Exception under Article 5.2 applies). If a Warjisher misses a second day in the same week, the &rupee;500 fine becomes mandatory and non-negotiable.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="art5">
+      <div class="article-header">
+        <span class="article-num">Article 5</span>
+        <h2>Travel Rules &amp; Medical Emergency Policy</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">5.1 Mandatory Workouts During Travel, Work, or Functions:</strong> Being on vacation, traveling domestically or abroad for work, or attending any family function or wedding does <strong>not</strong> spare any Warjisher from these rules. All timing cut-offs automatically follow the <strong>local standard time of the country</strong> the Warjisher is visiting, while the weekly cycle remains Monday through Sunday.
+      </div>
+      <div class="clause">
+        <strong class="title">5.2 Travel No-Gym Exception (30-Minute Radius Rule):</strong>
+        <ul>
+          <li>When a Warjisher is travelling and <strong>no gym is accessible within a 30-minute travel range</strong> of his place of stay, he may complete <strong>any form of physical workout that burns at least 400 active calories</strong> (including executing <strong>200 burpees</strong> as a permitted exception, without exhausting his standard weekly burpee allowance).</li>
+          <li><strong>Poor Gym Quality Is Not an Excuse:</strong> If a gym exists within 30 minutes of the Warjisher's stay, he must train there regardless of equipment limitations or facility standards. Complaints regarding poor quality, small size, or basic equipment of a nearby gym shall be summarily rejected.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">5.3 Medical Emergency Exception (Sole Exemption):</strong>
+        <ul>
+          <li>Genuine <strong>medical emergencies</strong> are the <strong>only and absolute sole exception</strong> to missing a workout without incurring a fine.</li>
+          <li><strong>Mandatory Prior Notice:</strong> A Warjisher seeking a medical exemption <strong>must notify and request the Committee in writing prior to missing the workout</strong>. Post-facto excuses will not be entertained.</li>
+          <li><strong>Committee Discretion:</strong> The <strong>Warjish Committee</strong> holds sole and final authority to evaluate the genuineness of the medical emergency on a <strong>case-by-case basis</strong>. Minor fatigue, laziness, or routine soreness will be summarily rejected and met with fines and ridicule.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="art6">
+      <div class="article-header">
+        <span class="article-num">Article 6</span>
+        <h2>Code of Conduct &amp; Verbal Abuse Waiver</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">6.1 Mandatory Roasting:</strong> Any Warjisher who misses a workout, violates verification protocols, misses cut-offs, or delays fine payment shall be subjected to relentless, unfiltered, and heavily foul-mouthed insults from the remaining active Warjishers.
+      </div>
+      <div class="clause">
+        <strong class="title">6.2 Assumption of Risk &amp; Waiver of Hurt Feelings:</strong> All Warjishers explicitly acknowledge that the foul language used in the group is strictly motivational in intent. Every Warjisher waives any right to take offense, sulk, mute the group, or exit the chat due to verbal abuse, agreeing to accept all insults sportingly.
+      </div>
+    </article>
+
+    <article id="art7">
+      <div class="article-header">
+        <span class="article-num">Article 7</span>
+        <h2>The Warjish Fund &amp; Top-5 Pro-Rata Payout Distribution</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">7.1 Fund Accumulation:</strong> All unrefunded fines forfeited at the end of each week, together with all new member joining fees received, become permanent property of the <strong>Warjish Fund</strong> held in the group bank account.
+      </div>
+      <div class="clause">
+        <strong class="title">7.2 Tiered Pro-Rata Distribution to Top 5 Slots (Boundary Tie Rule):</strong> At the end of every <strong>two (2) months</strong>, 100% of the balance accumulated in the <strong>Warjish Fund</strong> (forfeited penalties plus joining fees) shall be divided into <strong>five (5) equal Top-5 Prize Slots of 20% each</strong> and distributed strictly in ascending order of missed workout days (fewest missed days first):
+        <ul>
+          <li><strong>Outright Top 5 Qualifiers (No Boundary Tie):</strong> Any Warjisher who finishes strictly within the top five (5) positions without tying across the 5th-place cutoff boundary receives a full <strong>20% share</strong> (<code>100% &divide; 5</code>) of the Warjish Fund.</li>
+          <li><strong>Boundary Tie Split Rule:</strong> Whenever two or more Warjishers finish with the exact same number of missed workout days across the 5th-place cutoff boundary, every Warjisher ranked strictly ahead of that tied group retains their full <strong>20% slot</strong>, and <strong>all Warjishers tied at the boundary tier share the remaining Top-5 percentage pool equally</strong> (<code>Remaining Percentage &divide; Number of Tied Members</code>).</li>
+          <li><strong>Post-Payout Balance Reset:</strong> Immediately upon distribution, the active <strong>Warjish Fund balance shall reset to &rupee;0</strong> for the commencement of the next cycle.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">7.3 Official Payout Examples:</strong>
+        <ul>
+          <li><strong>Example 1 (6-Way Tie for 1st Place):</strong> If Members 1 through 6 all finish with <strong>0 missed days</strong>, all six (6) members share the 100% pool equally, receiving <strong>16.67% (<code>100% &divide; 6</code>) each</strong>.</li>
+          <li><strong>Example 2 (7-Way Tie for 1st Place):</strong> If Members 1 through 7 all finish with <strong>0 missed days</strong>, all seven (7) members share the 100% pool equally, receiving <strong>14.29% (<code>100% &divide; 7</code>) each</strong>.</li>
+          <li><strong>Example 3 (4 Outright Leaders + 2 Tied at 5th Place):</strong> If Members 1 through 4 finish with <strong>0 missed days</strong> (claiming <code>4 &times; 20% = 80%</code> of the Fund), and Members 5 and 6 tie with <strong>1 missed day each</strong>, then Members 1&ndash;4 receive <strong>20% each</strong>, and Members 5 and 6 split the remaining 20% (<code>100% &minus; 80%</code>) equally at <strong>10% (<code>20% &divide; 2</code>) each</strong>.</li>
+          <li><strong>Example 4 (3 Outright Leaders + 4 Tied Across 4th&ndash;7th Place):</strong> If Members 1 through 3 finish with <strong>0 missed days</strong> (claiming <code>3 &times; 20% = 60%</code> of the Fund), and Members 4 through 7 tie with <strong>1 missed day each</strong>, then Members 1&ndash;3 receive <strong>20% each</strong>, and Members 4&ndash;7 split the remaining 40% (<code>100% &minus; 60%</code>) equally at <strong>10% (<code>40% &divide; 4</code>) each</strong>.</li>
+        </ul>
+      </div>
+      <div class="callout gold">
+        <strong>7.4 Inaugural Distribution &amp; Rolling Schedule:</strong>
+        <ul>
+          <li><strong>First Payout Date:</strong> February 28, 2027 (fund resets to &rupee;0 on March 1, 2027).</li>
+          <li><strong>Three-Month Exception for First Cycle:</strong> As a one-time exception for the inaugural payout, workout attendance and regularity shall be counted retroactively from <strong>December 1, 2026 through February 28, 2027</strong> (a full 3-month evaluation window).</li>
+          <li><strong>Subsequent Cycles:</strong> Following February 28, 2027, the fund collection, Top-5 pro-rata evaluation, payout, and reset to &rupee;0 shall carry forward automatically every <strong>two (2) months</strong> (April 30, 2027, June 30, 2027, etc.).</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="art8">
+      <div class="article-header">
+        <span class="article-num">Article 8</span>
+        <h2>Exit Protocol &amp; Lifetime Shame Clause</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">8.1 Voluntary Resignation:</strong> Should any Warjisher lack the willpower to continue and wish to exit the group to escape daily ridicule, he may apply for termination of his membership, provided all outstanding fines are cleared in full.
+      </div>
+      <div class="clause">
+        <strong class="title">8.2 The Mandatory Exit Ritual:</strong> Before being removed from the WhatsApp group, the departing member must perform the official <strong>Surrender Ritual</strong> in front of the group (in person or via live permanent video): opening both palms, spreading all fingers wide apart, facing both palms directly toward each other, and executing two loud claps (<em>"clap-clap"</em>).
+      </div>
+      <div class="clause">
+        <strong class="title">8.3 Lifetime Ridicule Sentence:</strong> Upon completing the Exit Ritual, the departing member shall be subjected to one final, unrestricted round of group ridicule. Following his exit, he forfeits all claims to the Warjish Fund and remains permanently subject to lifelong mockery by all active Warjishers whenever they meet in the future.
+      </div>
+    </article>
+
+    <article id="art9">
+      <div class="article-header">
+        <span class="article-num">Article 9</span>
+        <h2>Tenure, Lock-In &amp; Rolling Revision Cycle</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">9.1 Mandatory Lock-In Period:</strong> All provisions of this Constitution are strictly binding and irrevocable until <strong>December 31, 2026 (11:59 PM IST)</strong>. No alterations, deletions, or binding amendments to any clause shall be permitted prior to this date.
+      </div>
+      <div class="clause">
+        <strong class="title">9.2 Pre-Expiry Proposals (Recommendatory Only):</strong> Any suggestions, rule changes, or modifications proposed or drafted before December 31, 2026 shall be treated purely as <strong>recommendatory in nature</strong> and shall carry zero mandatory enforcement during the lock-in period.
+      </div>
+      <div class="clause">
+        <strong class="title">9.3 Post-Expiry Amendment Authority:</strong> After December 31, 2026, only the <strong>Warjish Committee</strong> holds the authority to amend any rule. Should the Committee decide to enact any change, it shall formally notify all Warjishers in the group chat before the amended rule takes effect.
+      </div>
+      <div class="clause">
+        <strong class="title">9.4 Automatic 15-Day Rolling Extension:</strong> If the Committee makes no amendments upon the expiry of December 31, 2026, this entire Constitution shall automatically continue to apply <em>as is</em>, and the next official revision date shall shift forward by <strong>fifteen (15) days</strong> (to <strong>January 15, 2027</strong>). This 15-day rolling lock-in and review cycle shall repeat indefinitely unless and until modified by the Committee at a scheduled revision milestone.
+      </div>
+    </article>
+
+    <article id="art10">
+      <div class="article-header">
+        <span class="article-num">Article 10</span>
+        <h2>New Member Induction &amp; Commissioner Discretion</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">10.1 Conditions for Official Induction:</strong> An applicant becomes an official Warjisher only upon completing <strong>both</strong>: (a) posting written or digital acknowledgment in the Warjish group, and (b) transferring the designated <strong>Entry Fee</strong> to the Warjish Group Bank Account (which goes directly into the Warjish Fund). Official tracking begins strictly at <strong>12:00 AM (local standard time) on the immediate following Monday</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">10.2 Case-by-Case Entry Fee (Commissioner Authority):</strong> There is no fixed entry fee. The applicable joining fee for each new applicant shall be determined on a <strong>case-by-case basis by the Warjish Commissioners</strong>, whose decision is final and non-negotiable.
+      </div>
+      <div class="clause">
+        <strong class="title">10.3 Second-Half Cycle Induction (Late-Entry Premium):</strong> Standard inductions occur during the first half of an evaluation cycle. An applicant may be permitted to join during the <strong>second half of an active payout cycle</strong> (or after <strong>January 15, 2027</strong> for the inaugural cycle) <strong>only if he pays a higher joining fee than usual</strong>, as determined case-by-case by the Commissioners to offset his reduced exposure to daily fines. Once inducted, he holds full, equal eligibility for that cycle's Top-5 pro-rata payout.
+      </div>
+      <div class="clause">
+        <strong class="title">10.4 Zero Cherry-Picking of Start Dates:</strong> Once the Entry Fee is received, the applicant's start date is locked to the immediate next Monday. Applicants may not postpone or cherry-pick their start date due to travel, events, or workload.
+      </div>
+    </article>
+
+    <article id="art11">
+      <div class="article-header">
+        <span class="article-num">Article 11</span>
+        <h2>The Warjish Kitty &amp; Weekly Group Sessions</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">11.1 Weekly Group Workout Mandate:</strong> Under the <strong>Warjish Kitty</strong> initiative, a collective group workout session shall be conducted <strong>once every calendar week</strong> to foster camaraderie, competitive intensity, and shared accountability.
+      </div>
+      <div class="clause">
+        <strong class="title">11.2 Rotating Host &amp; Mandatory Participation:</strong> Every calendar week, one Warjisher shall be designated as the <strong>Host</strong> on a strict rotational basis so every member gets a turn. The Host <strong>must also perform the workout alongside the group</strong>. There is <strong>no judge or referee</strong> during the workout; every Warjisher is bound by self-accountability and peer enforcement.
+      </div>
+      <div class="clause">
+        <strong class="title">11.3 Date &amp; Venue Selection (70% Quorum &amp; WhatsApp Poll):</strong>
+        <ul>
+          <li><strong>Voting Responsibility:</strong> The Host shall select the venue and conduct an official <strong>availability poll in the WhatsApp group</strong> to finalize a date convenient to the group.</li>
+          <li><strong>Minimum 70% Attendance Threshold:</strong> A date shall be finalized <strong>only if at least 70% of active Warjishers</strong> confirm their availability on that date.</li>
+          <li><strong>Flexible Weekly Day:</strong> The Kitty day may vary from week to week and need not be fixed to a particular day, provided the 70% attendance quorum is met.</li>
+        </ul>
+      </div>
+      <div class="clause">
+        <strong class="title">11.4 Workout Publication &amp; Private Exercise Variations:</strong>
+        <ul>
+          <li><strong>Prompt Release:</strong> Once the participating members, date, and venue are finalized, the Host shall post the workout in the WhatsApp group <strong>as soon as possible (ASAP)</strong>.</li>
+          <li><strong>Private DM Substitutions Only:</strong> If any Warjisher is unable to perform a specific exercise in the circuit, he must <strong>personally message the Host</strong> to obtain an alternate exercise exclusively for himself. Individual substitutions shall <strong>not</strong> be posted in the main group.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <strong>11.5 Punctuality Standard, Grace Window Penalty &amp; Direct Prize Split:</strong>
+        <ul>
+          <li><strong>No Backing Out:</strong> Once a Warjisher confirms availability and the date is finalized, he cannot back out.</li>
+          <li><strong>Strict "Workout Floor" Rule:</strong> Reaching on time means physically stepping onto the <strong>workout space/floor</strong> on time. Excuses such as <em>"I was in the parking lot"</em> or <em>"I was in the changing room"</em> shall <strong>not</strong> count as reaching on time.</li>
+          <li><strong>No-Show / &gt;15-Minute Late Penalty:</strong> If a confirmed Warjisher misses the session or reaches the workout space <strong>more than 15 minutes late</strong> due to any reason (except a <strong>pre-informed emergency</strong>), he shall pay an immediate fine of <strong>&rupee;500</strong>.</li>
+          <li><strong>15-Minute Grace Window ("Last Man In" Penalty):</strong> Within the 15-minute grace window after the scheduled start time, the <strong>last confirmed Warjisher to arrive on the workout floor</strong> shall also pay a <strong>&rupee;500 fine</strong> and shall not be entitled to any prize money. <em>(If everyone reaches the workout floor at or before the scheduled start time, no fine applies.)</em></li>
+          <li><strong>Direct Peer Distribution (Separate from Warjish Fund):</strong> Fines collected during a Kitty session shall <strong>not</strong> form part of the Warjish Fund and shall be distributed <strong>equally among all present Warjishers (excluding all fine-givers)</strong>.</li>
+        </ul>
+      </div>
+      <div class="callout gold">
+        <strong>11.6 Expense Sharing (Voted-In Kitty Split):</strong> Any expenses incurred in arranging or hosting the weekly group workout session (such as venue/turf booking fees, equipment rentals, or refreshments) shall be borne <strong>equally by all Warjishers who voted/confirmed in for that session</strong>—regardless of whether they attended, arrived late, or arrived on time <em>(except in cases of pre-informed genuine emergencies)</em>.
+      </div>
+      <div class="clause" style="margin-top: 0.95rem;">
+        <strong class="title">11.7 Floor Solidarity &amp; Moral Responsibility:</strong> Warjishers who complete their workout earlier than the rest of the group are strongly advised <strong>not to leave the workout floor</strong> (unless facing a personal emergency). While not mandatory, staying on the floor to motivate and push fellow Warjishers is considered every member's <strong>moral responsibility</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">11.8 Sunday Kitty Compensatory Rest-Day Rule:</strong> In the event the chosen and finalized Warjish Kitty workout day falls on a <strong>Sunday</strong>, the immediately following <strong>Monday</strong> shall be designated as the <strong>official rest day exclusively for the Warjishers who physically attended that Sunday session</strong> (as they forfeited their standard rest day during that calendar week). Warjishers who merely voted in for the Sunday session but failed to attend shall <strong>not</strong> be entitled to Monday as a rest day and must complete their regular Monday workout.
+      </div>
+    </article>
+
+    <article id="art12">
+      <div class="article-header">
+        <span class="article-num">Article 12</span>
+        <h2>The Hawaldar Designation &amp; Shame Protocol</h2>
+      </div>
+      <div class="clause">
+        <strong class="title">12.1 Nature of the Designation:</strong> The title of <strong>"Hawaldar"</strong> is formally designated as an official performance-based penalty and mockery badge conferred upon the lowest-performing Warjisher (most missed workout days) of each payout cycle.
+      </div>
+      <div class="clause">
+        <strong class="title">12.2 Current Cycle Vacancy:</strong> Following the honourable relief of the inaugural holder, the post of Hawaldar shall remain <strong>vacant</strong> until the conclusion of the active evaluation cycle on <strong>February 28, 2027</strong>.
+      </div>
+      <div class="clause">
+        <strong class="title">12.3 Live Provisional Tagging:</strong> Throughout every active cycle, the Warjisher currently holding the <strong>last rank</strong> on the live leaderboard (highest number of missed workout days; ties broken by highest fines contributed, then Sheet order) shall automatically carry the live provisional <strong>"HAWALDAR ALERT"</strong> badge next to his name.
+      </div>
+      <div class="callout">
+        <strong>12.4 Official Conferment &amp; Header Portrait:</strong> At the end of each evaluation cycle (February 28, 2027, and every subsequent 2-month payout milestone), the Warjisher finishing in <strong>last place</strong> shall be officially conferred the title of <strong>Hawaldar</strong> for the entire duration of the following cycle, and his uniformed portrait shall be featured prominently in the website header until dethroned at the next payout date.
+      </div>
+    </article>
+
+    <!-- NEW MEMBER JOINING FORM -->
+    <section class="tool-panel" id="join-form">
+      <div class="panel-header">
+        <h2>📝 Apply to Join Warjish</h2>
+        <span style="font-size: 0.78rem; color: var(--gold);">Reviewed by Commissioners</span>
+      </div>
+
+      <form id="warjishJoinForm" onsubmit="submitJoinApplication(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="appName">Full Name *</label>
+            <input type="text" id="appName" required placeholder="Your full name" />
+          </div>
+
+          <div class="form-group">
+            <label for="appPhone">WhatsApp Number *</label>
+            <input type="tel" id="appPhone" required placeholder="+91 98XXXXXXXX" />
+          </div>
+
+          <div class="form-group">
+            <label for="appLocation">Current City &amp; Country *</label>
+            <input type="text" id="appLocation" required placeholder="e.g. Lucknow, India" />
+          </div>
+
+          <div class="form-group">
+            <label for="appReferral">Who referred you / vouches for you? *</label>
+            <input type="text" id="appReferral" required placeholder="Name of current Warjisher" />
+          </div>
+
+          <div class="form-group">
+            <label for="appWeight">Current Body Weight (kg) *</label>
+            <input type="number" id="appWeight" required min="30" max="250" step="0.1" placeholder="e.g. 72" />
+          </div>
+
+          <div class="form-group">
+            <label for="appTracker">Do you own a fitness tracker? *</label>
+            <select id="appTracker" required>
+              <option value="">Select an option</option>
+              <option value="Yes">Yes (Apple Watch, Garmin, Amazfit, etc.)</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appConsistency">Current Workout Consistency *</label>
+            <select id="appConsistency" required>
+              <option value="">Select current level</option>
+              <option value="Beginner (0 days)">Beginner (0 days / week)</option>
+              <option value="1–3 days / week">1–3 days / week</option>
+              <option value="4–5 days / week">4–5 days / week</option>
+              <option value="Already 6 days / week">Already training 6 days / week</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="appGym">Which gym do you attend / plan to join? <span class="opt">(Optional)</span></label>
+            <input type="text" id="appGym" placeholder="Gym name (optional)" />
+          </div>
+
+          <div class="form-group full">
+            <label for="appWhy">Why do you want to join Warjish? <span class="opt">(Optional)</span></label>
+            <textarea id="appWhy" rows="2" placeholder="Optional — tell the Commissioners what motivates you"></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="appHawaldar">What makes you confident you won't become the next Hawaldar? *</label>
+            <input type="text" id="appHawaldar" required placeholder="Make your case..." />
+          </div>
+        </div>
+
+        <!-- 2 Compiled Mandatory Checkboxes -->
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkRules" required />
+            <span>I have read <strong>The Warjish Constitution</strong> and agree to the mandatory 6 days/week (Mon–Sat) schedule, ₹500/day missed fine, 200-burpee (90 min) once-per-week cap, and the under-60 kg (60 min) / standard (90 min) duration rules.</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkConduct" required />
+            <span>I accept that <strong>verbal roasting/abuse</strong> is strictly motivational (Article 6), and I agree to the <strong>Surrender Ritual (2 loud claps)</strong> and lifetime mockery if I ever voluntarily resign (Article 8).</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit-app" id="submitAppBtn">Submit Application</button>
+        <div class="form-status" id="appFormStatus"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Your live Google Apps Script Web App URL
+    const VISITOR_LOGGER_URL = "https://script.google.com/macros/s/AKfycbzt-Of0uEhJ9CFUjwOMuTsOmSEmLAIWZ4efqOz22FrDkxVDyMbZpxl32qCCc-qwo-k/exec";
+
+    // Header Gallery Photos (Uncropped)
+    const HERO_IMAGES = [
+      {
+        src: "https://lh3.googleusercontent.com/d/1SKjKGA9bT02jfb5hqhGm87BkeTVeTGHw",
+        alt: "The Warjish Commissioners"
+      }
+    ];
+
+    function renderHeroGallery() {
+      const gallery = document.getElementById("heroGallery");
+      if (!gallery) return;
+      if (HERO_IMAGES.length > 1) gallery.classList.add("multi");
+      gallery.innerHTML = HERO_IMAGES.map(img => `
+        <div class="hero-photo-card">
+          <img src="${img.src}" alt="${img.alt}" />
+        </div>
+      `).join("");
+    }
+    renderHeroGallery();
+
+    // --- Single Official Meme (Fetches first link from "OFFICIAL MEME" tab via Apps Script doGet) ---
+    function pauseAnthemForMeme() {
+      if (typeof audioEl !== "undefined" && audioEl && !audioEl.paused) {
+        manuallyPaused = true;
+        audioEl.pause();
+        syncPlayerUI();
+      }
+    }
+
+    // Pause anthem when the user clicks/taps inside the meme iframe
+    window.addEventListener("blur", function () {
+      setTimeout(function () {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === "IFRAME" && activeEl.closest(".meme-card")) {
+          pauseAnthemForMeme();
+        }
+      }, 0);
+    });
+
+    function toInstagramEmbedUrl(rawUrl) {
+      if (!rawUrl) return "";
+      const match = rawUrl.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
+      if (match && match[1]) {
+        return `https://www.instagram.com/reel/${match[1]}/embed/`;
+      }
+      try {
+        const clean = rawUrl.split("?")[0].replace(/\/+$/, "");
+        return clean.endsWith("/embed") ? clean + "/" : clean + "/embed/";
+      } catch (e) {
+        return rawUrl;
+      }
+    }
+
+    async function loadOfficialMeme() {
+      const container = document.getElementById("officialMemeContainer");
+      const badge = document.getElementById("memeStatusBadge");
+      if (!container || !badge) return;
+
+      try {
+        const url = `${VISITOR_LOGGER_URL}?sheet=${encodeURIComponent("OFFICIAL MEME")}&t=${Date.now()}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Failed to load meme");
+        const data = await res.json();
+
+        if (!data.items || data.items.length === 0) {
+          badge.textContent = "No link yet";
+          container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem; padding: 1.5rem; text-align: center;">Paste an Instagram reel link into the <strong>OFFICIAL MEME</strong> tab in your Google Sheet to display it here.</div>`;
+          return;
+        }
+
+        const item = data.items[0];
+        const embedUrl = toInstagramEmbedUrl(item.url);
+
+        const card = document.createElement("div");
+        card.className = "meme-card";
+        card.innerHTML = `
+          <div class="meme-frame-wrap">
+            <iframe
+              src="${embedUrl}"
+              sandbox="allow-scripts allow-same-origin allow-presentation"
+              allowtransparency="true"
+              allowfullscreen="true"
+              scrolling="no"
+              loading="lazy"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              title="Official Warjish Meme">
+            </iframe>
+          </div>
+          ${item.caption ? `<div class="meme-caption">${item.caption}</div>` : ""}
+        `;
+
+        card.addEventListener("pointerdown", pauseAnthemForMeme);
+        container.innerHTML = "";
+        container.appendChild(card);
+
+        badge.textContent = "Live";
+      } catch (err) {
+        badge.textContent = "Sync pending";
+        container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.88rem; padding: 1.5rem; text-align: center;">Could not load meme yet. Make sure the tab is named <strong>OFFICIAL MEME</strong> and <code>doGet</code> is deployed in Apps Script.</div>`;
+      }
+    }
+
+    // --- Silent Visitor Logger (Captures UTM Source, Medium, Member Param & Device) ---
+    (function logVisitSilently() {
+      if (!VISITOR_LOGGER_URL || VISITOR_LOGGER_URL.indexOf("http") !== 0) return;
+
+      try {
+        if (sessionStorage.getItem("warjish_visit_logged") === "1") return;
+      } catch (e) {}
+
+      function extractTrackingParams() {
+        const params = new URLSearchParams(window.location.search);
+        let member = params.get("member") || params.get("user") || "";
+        let utmSource = params.get("utm_source") || params.get("source") || "";
+        let utmMedium = params.get("utm_medium") || "";
+
+        if (document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            const refParams = refUrl.searchParams;
+            if (!member) member = refParams.get("member") || refParams.get("user") || "";
+            if (!utmSource) utmSource = refParams.get("utm_source") || refParams.get("source") || "";
+            if (!utmMedium) utmMedium = refParams.get("utm_medium") || "";
+
+            if (!utmSource) {
+              const host = refUrl.hostname.toLowerCase();
+              if (host.includes("instagram.com")) utmSource = "instagram";
+              else if (host.includes("whatsapp.com") || host.includes("wa.me")) utmSource = "whatsapp";
+              else if (host.includes("facebook.com")) utmSource = "facebook";
+              else if (host.includes("google.")) utmSource = "google";
+              else if (!host.includes("sites.google.com") && !host.includes("googleusercontent.com")) {
+                utmSource = host;
+              }
+            }
+          } catch (err) {}
+        }
+
+        return {
+          member: member.trim() || "Anonymous",
+          utm_source: utmSource.trim() || "direct",
+          utm_medium: utmMedium.trim() || "none"
+        };
+      }
+
+      function detectDeviceDetails() {
+        const ua = navigator.userAgent || "";
+        let device = "Desktop";
+        if (/iPad|Tablet/i.test(ua)) device = "Tablet";
+        else if (/Mobi|Android|iPhone|iPod/i.test(ua)) device = "Mobile";
+
+        let platform = "Unknown";
+        if (/iPhone|iPad|iPod/i.test(ua)) platform = "iOS";
+        else if (/Android/i.test(ua)) platform = "Android";
+        else if (/Windows/i.test(ua)) platform = "Windows";
+        else if (/Mac OS X/i.test(ua)) platform = "macOS";
+        else if (/Linux/i.test(ua)) platform = "Linux";
+
+        return {
+          device: device,
+          platform: platform,
+          screen: `${window.screen.width}x${window.screen.height}`
+        };
+      }
+
+      const tracking = extractTrackingParams();
+      const deviceInfo = detectDeviceDetails();
+
+      const payload = {
+        member: tracking.member,
+        utm_source: tracking.utm_source,
+        utm_medium: tracking.utm_medium,
+        device: deviceInfo.device,
+        platform: deviceInfo.platform,
+        screen: deviceInfo.screen,
+        referrer: document.referrer || "Direct"
+      };
+
+      fetch(VISITOR_LOGGER_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        try {
+          sessionStorage.setItem("warjish_visit_logged", "1");
+        } catch (e) {}
+      }).catch(() => {});
+    })();
+
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?output=csv";
+
+    const CYCLE_1_SNAPSHOT = {
+      "Jayant": { misses: 1, fund: 500 },
+      "Vaibhav": { misses: 0, fund: 0 },
+      "Akshat": { misses: 1, fund: 500 },
+      "Ayush": { misses: 0, fund: 0 },
+      "Saurabh": { misses: 0, fund: 0 },
+      "Jatan": { misses: 1, fund: 500 },
+      "Atal": { misses: 1, fund: 200 },
+      "Raj": { misses: 2, fund: 400 },
+      "Harshit": { misses: 0, fund: 0 }
+    };
+
+    // Official Synced Lyrics for "The Rule of Warjish"
+    const ANTHEM_LYRICS = [
+      { weight: 1.0, text: "(Warjish framework)" },
+      { weight: 1.2, text: "The code is written" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.0, text: "Yahi toh hamari shaan hai" },
+      { weight: 1.0, text: "Bound by the law we never fall" },
+      { weight: 1.0, text: "Together standing ten feet tall" },
+      { weight: 1.0, text: "Warjish hamari jaan hai" },
+      { weight: 1.0, text: "Sada ye hi imaan hai" },
+      { weight: 1.0, text: "We write the future in the code" },
+      { weight: 1.1, text: "Walk on this bright and steady road" },
+      { weight: 1.0, text: "Warjish hamari dhaal hai" },
+      { weight: 1.0, text: "Qanoon ka ye nizaam hai" },
+      { weight: 1.0, text: "We stand as one under the sun" },
+      { weight: 1.0, text: "For legal truth the race is run" },
+      { weight: 1.0, text: "Har ek line mein jaan hai" },
+      { weight: 1.0, text: "Ye framework hamari shaan hai" },
+      { weight: 1.0, text: "The structure holds the order gold" },
+      { weight: 1.0, text: "A story that must now be told" },
+      { weight: 1.0, text: "No chaos in this sacred space" },
+      { weight: 1.0, text: "We find our power and our place" },
+      { weight: 1.0, text: "Sawaal ka jawaab hai" },
+      { weight: 1.1, text: "Ye framework lajawaab hai" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.0, text: "Yahi toh hamari shaan hai" },
+      { weight: 1.0, text: "Bound by the law we never fall" },
+      { weight: 1.0, text: "Together standing ten feet tall" },
+      { weight: 1.0, text: "Warjish hamari jaan hai" },
+      { weight: 1.0, text: "Sada ye hi imaan hai" },
+      { weight: 1.0, text: "We write the future in the code" },
+      { weight: 1.1, text: "Walk on this bright and steady road" },
+      { weight: 1.0, text: "Written down in black and white" },
+      { weight: 1.0, text: "We stand for order and the right" },
+      { weight: 1.0, text: "No compromise and no deceit" },
+      { weight: 1.0, text: "We will not ever face defeat" },
+      { weight: 1.0, text: "The framework stands and holds the ground" },
+      { weight: 1.1, text: "The truest strength that we have found" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.0, text: "Yahi toh hamari shaan hai" },
+      { weight: 1.0, text: "Bound by the law we never fall" },
+      { weight: 1.0, text: "Together standing ten feet tall" },
+      { weight: 1.0, text: "Warjish hamari jaan hai" },
+      { weight: 1.0, text: "Sada ye hi imaan hai" },
+      { weight: 1.0, text: "We write the future in the code" },
+      { weight: 1.1, text: "Walk on this bright and steady road" },
+      { weight: 1.0, text: "Warjish stands forever true" },
+      { weight: 1.0, text: "For me and always for you" },
+      { weight: 1.0, text: "Yahi hamari reet hai" },
+      { weight: 1.0, text: "Is qanoon mein hi jeet hai" },
+      { weight: 1.0, text: "Warjish hamara naam hai" },
+      { weight: 1.4, text: "Warjish hamara kaam hai" }
+    ];
+
+    const TOTAL_LYRIC_WEIGHT = ANTHEM_LYRICS.reduce((acc, item) => acc + item.weight, 0);
+
+    let members = [];
+    let joiningFeesTotal = 0;
+    let currentCycleInfo = null;
+
+    // --- Audio Autoplay, Welcome Splash Unlock, Play/Pause & Time-Synced Lyrics ---
+    const audioEl = document.getElementById("warjishAudio");
+    const entryGate = document.getElementById("entryGate");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const statusText = document.getElementById("anthemStatusText");
+    const lyricsOverlay = document.getElementById("lyricsOverlay");
+    const lyricsLineText = document.getElementById("lyricsLineText");
+    let manuallyPaused = false;
+    let lastShownLine = "";
+
+    function updateSyncedLyricLine() {
+      const duration = audioEl.duration;
+      if (!duration || isNaN(duration) || duration <= 0) return;
+
+      const introOffset = Math.min(2.0, duration * 0.02);
+      const outroCutoff = duration - Math.min(2.0, duration * 0.02);
+      const activeSpan = Math.max(1, outroCutoff - introOffset);
+      const current = audioEl.currentTime;
+
+      if (current < introOffset) {
+        setLyricText(ANTHEM_LYRICS[0].text);
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, (current - introOffset) / activeSpan));
+      const targetWeight = progress * TOTAL_LYRIC_WEIGHT;
+
+      let cumulative = 0;
+      for (let i = 0; i < ANTHEM_LYRICS.length; i++) {
+        cumulative += ANTHEM_LYRICS[i].weight;
+        if (targetWeight <= cumulative || i === ANTHEM_LYRICS.length - 1) {
+          setLyricText(ANTHEM_LYRICS[i].text);
+          break;
+        }
+      }
+    }
+
+    function setLyricText(text) {
+      if (text !== lastShownLine) {
+        lastShownLine = text;
+        lyricsLineText.textContent = text;
+      }
+    }
+
+    function syncPlayerUI() {
+      const isPlaying = !audioEl.paused && !audioEl.ended;
+      if (isPlaying) {
+        playPauseBtn.textContent = "Pause";
+        statusText.textContent = "🔊 The Rule of Warjish";
+        lyricsOverlay.classList.add("active");
+        entryGate.classList.add("hidden");
+        updateSyncedLyricLine();
+      } else {
+        playPauseBtn.textContent = "Play";
+        statusText.textContent = audioEl.ended ? "🎵 Anthem Ended" : "🎵 The Rule of Warjish";
+        lyricsOverlay.classList.remove("active");
+      }
+    }
+
+    audioEl.addEventListener("timeupdate", updateSyncedLyricLine);
+    audioEl.addEventListener("loadedmetadata", updateSyncedLyricLine);
+    audioEl.addEventListener("play", syncPlayerUI);
+    audioEl.addEventListener("playing", syncPlayerUI);
+    audioEl.addEventListener("pause", syncPlayerUI);
+    audioEl.addEventListener("ended", syncPlayerUI);
+
+    function enterSiteWithAnthem() {
+      entryGate.classList.add("hidden");
+      manuallyPaused = false;
+      audioEl.play().then(syncPlayerUI).catch(err => {
+        console.error("Playback error:", err);
+        syncPlayerUI();
+      });
+    }
+
+    function trySilentAutoplay() {
+      if (manuallyPaused || !audioEl.paused) return;
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          syncPlayerUI();
+        }).catch(() => {
+          syncPlayerUI();
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      if (audioEl.paused || audioEl.ended) {
+        if (audioEl.ended) audioEl.currentTime = 0;
+        manuallyPaused = false;
+        audioEl.play().then(syncPlayerUI).catch(err => {
+          statusText.textContent = "⚠️ Audio unavailable";
+          console.error(err);
+        });
+      } else {
+        manuallyPaused = true;
+        audioEl.pause();
+        syncPlayerUI();
+      }
+    }
+
+    window.addEventListener("load", trySilentAutoplay);
+
+    // --- Cycle & Leaderboard Logic ---
+    function getISTTodayMidnight() {
+      const now = new Date();
+      const istString = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const [y, m, d] = istString.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function formatShortDate(utcDate) {
+      return utcDate.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC"
+      });
+    }
+
+    function computeDistributionCycle() {
+      const todayIST = getISTTodayMidnight();
+
+      let cycleStart = new Date(Date.UTC(2026, 11, 1));
+      let cycleEnd = new Date(Date.UTC(2027, 1, 28));
+      let cycleNumber = 1;
+
+      while (todayIST.getTime() > cycleEnd.getTime()) {
+        cycleNumber++;
+        const nextStartYear = cycleEnd.getUTCFullYear();
+        const nextStartMonth = cycleEnd.getUTCMonth() + 1;
+        cycleStart = new Date(Date.UTC(nextStartYear, nextStartMonth, 1));
+        cycleEnd = new Date(Date.UTC(nextStartYear, nextStartMonth + 2, 0));
+      }
+
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const daysLeft = Math.max(0, Math.round((cycleEnd.getTime() - todayIST.getTime()) / msPerDay));
+
+      return {
+        cycleNumber,
+        cycleStart,
+        cycleEnd,
+        daysLeft,
+        windowLabel: `${formatShortDate(cycleStart)} – ${formatShortDate(cycleEnd)}`,
+        payoutLabel: `${formatShortDate(cycleEnd)} (Top 5)`
+      };
+    }
+
+    function updateCountdownUI() {
+      currentCycleInfo = computeDistributionCycle();
+
+      document.getElementById("headerPayoutDate").textContent = currentCycleInfo.payoutLabel;
+      document.getElementById("cycleWindowDisplay").textContent = currentCycleInfo.windowLabel;
+
+      const daysEl = document.getElementById("daysLeftDisplay");
+      if (currentCycleInfo.daysLeft === 0) {
+        daysEl.textContent = "Payout Today!";
+      } else if (currentCycleInfo.daysLeft === 1) {
+        daysEl.textContent = "1 Day Left";
+      } else {
+        daysEl.textContent = `${currentCycleInfo.daysLeft} Days Left`;
+      }
+    }
+
+    function parseCSVRow(row) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < row.length; i++) {
+        const char = row[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function isJoiningFeeRow(label) {
+      const normalized = label.toLowerCase().replace(/[^a-z]/g, "");
+      return normalized === "joiningfee" || normalized === "joiningfees" || normalized === "entryfee" || normalized === "entryfees";
+    }
+
+    function computeRankedPayouts(totalFund) {
+      const sorted = [...members].sort((a, b) => a.misses - b.misses || a.fundBalance - b.fundBalance || a.id - b.id);
+      const n = sorted.length;
+      if (n === 0) return [];
+
+      const totalSlots = Math.min(5, n);
+      const slotPct = 100 / totalSlots;
+      const sharesPct = new Array(n).fill(0);
+
+      let i = 0;
+      let slotsRemaining = totalSlots;
+      while (i < n && slotsRemaining > 0) {
+        let j = i;
+        while (j + 1 < n && sorted[j + 1].misses === sorted[i].misses) {
+          j++;
+        }
+        const groupSize = j - i + 1;
+        const isBoundaryTie = groupSize > slotsRemaining;
+        const slotsAllocated = Math.min(groupSize, slotsRemaining);
+        const eachPct = (slotsAllocated * slotPct) / groupSize;
+
+        for (let k = i; k <= j; k++) {
+          sharesPct[k] = { pct: eachPct, isTiedSplit: isBoundaryTie };
+        }
+        slotsRemaining -= slotsAllocated;
+        i = j + 1;
+      }
+
+      const anyMissesExist = sorted.some(m => m.misses > 0);
+      const lastIndex = n - 1;
+
+      return sorted.map((m, idx) => {
+        const shareInfo = sharesPct[idx] || { pct: 0, isTiedSplit: false };
+        const payoutAmount = Math.round((totalFund * shareInfo.pct) / 100);
+        const isHawaldar = anyMissesExist && idx === lastIndex && m.misses > 0;
+        return {
+          ...m,
+          rank: idx + 1,
+          sharePct: shareInfo.pct,
+          isTiedSplit: shareInfo.isTiedSplit,
+          payoutAmount,
+          isHawaldar
+        };
+      });
+    }
+
+    async function initTracker() {
+      updateCountdownUI();
+
+      const badge = document.getElementById("syncModeBadge");
+      const tbody = document.getElementById("leaderboardBody");
+      const noticeBanner = document.getElementById("resetNoticeBanner");
+      badge.textContent = "Syncing with Sheet...";
+
+      try {
+        const fetchUrl = `${SHEET_CSV_URL}&t=${Date.now()}`;
+        const res = await fetch(fetchUrl);
+        if (!res.ok) throw new Error("Network response was not ok");
+        const csvText = await res.text();
+        const lines = csvText.trim().split(/\r?\n/).slice(1);
+
+        let rawMembers = [];
+        let sheetJoiningFees = 0;
+
+        lines.forEach((line, i) => {
+          const cols = parseCSVRow(line);
+          const name = (cols[0] || "").trim();
+          if (!name || name.toLowerCase() === "total") return;
+
+          const amount = parseFloat((cols[2] || "0").replace(/[₹,\s]/g, "")) || 0;
+
+          if (isJoiningFeeRow(name)) {
+            sheetJoiningFees += amount;
+            return;
+          }
+
+          rawMembers.push({
+            id: i + 1,
+            name: name,
+            misses: parseInt((cols[1] || "0").replace(/,/g, "")) || 0,
+            fundBalance: amount
+          });
+        });
+
+        let autoResetApplied = false;
+        if (currentCycleInfo.cycleNumber > 1 && rawMembers.length > 0) {
+          const matchesCycle1Snapshot = rawMembers.every(m => {
+            const snap = CYCLE_1_SNAPSHOT[m.name];
+            return snap && snap.misses === m.misses && snap.fund === m.fundBalance;
+          });
+
+          if (matchesCycle1Snapshot) {
+            rawMembers = rawMembers.map(m => ({ ...m, misses: 0, fundBalance: 0 }));
+            sheetJoiningFees = 0;
+            autoResetApplied = true;
+          }
+        }
+
+        members = rawMembers;
+        joiningFeesTotal = sheetJoiningFees;
+
+        if (members.length === 0) {
+          badge.textContent = "⚠️ Sheet Empty";
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 1.5rem;">No Warjishers found in the Google Sheet yet.</td></tr>`;
+          return;
+        }
+
+        if (autoResetApplied) {
+          noticeBanner.style.display = "block";
+          noticeBanner.innerHTML = `✅ <strong>Cycle ${currentCycleInfo.cycleNumber} Active:</strong> Previous cycle funds were distributed and the Warjish Fund has reset to <strong>₹0</strong>.`;
+        } else {
+          noticeBanner.style.display = "none";
+        }
+
+        badge.textContent = `🔒 Live (${members.length} Warjishers)`;
+        renderLeaderboard();
+      } catch (err) {
+        console.error("Failed to fetch Google Sheet CSV:", err);
+        badge.textContent = "⚠️ Sync Error";
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--accent); padding: 1.5rem;">Failed to load data from the Committee Google Sheet. Check internet or sheet publish settings.</td></tr>`;
+      }
+    }
+
+    function formatPct(pct) {
+      return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+    }
+
+    function renderLeaderboard() {
+      const penaltiesTotal = members.reduce((sum, m) => sum + m.fundBalance, 0);
+      const totalFund = penaltiesTotal + joiningFeesTotal;
+      const ranked = computeRankedPayouts(totalFund);
+
+      const tbody = document.getElementById("leaderboardBody");
+      tbody.innerHTML = "";
+
+      ranked.forEach((m) => {
+        const isWinner = m.sharePct > 0;
+        const tr = document.createElement("tr");
+        if (m.isHawaldar) {
+          tr.classList.add("hawaldar-row");
+        } else if (isWinner) {
+          tr.classList.add("top-five");
+        }
+
+        let tagHTML = "";
+        if (m.isHawaldar) {
+          tagHTML = '<span class="hawaldar-pill">🚨 HAWALDAR ALERT</span>';
+        } else if (isWinner) {
+          const label = m.isTiedSplit ? `TIED • ${formatPct(m.sharePct)}` : `TOP 5 • ${formatPct(m.sharePct)}`;
+          tagHTML = `<span class="top5-pill">${label}</span>`;
+        }
+
+        const payoutHTML = isWinner
+          ? `<td class="payout-cell">₹${m.payoutAmount.toLocaleString('en-IN')} <span style="font-size:0.74rem; opacity:0.85;">(${formatPct(m.sharePct)})</span></td>`
+          : `<td class="payout-cell zero">₹0</td>`;
+
+        tr.innerHTML = `
+          <td><span class="rank-badge">${m.rank}</span></td>
+          <td>
+            <span class="member-name">${m.name}</span>
+            ${tagHTML}
+          </td>
+          <td><strong>${m.misses}</strong> ${m.misses === 1 ? 'day' : 'days'}</td>
+          <td style="color: ${m.fundBalance > 0 ? 'var(--accent)' : 'var(--green)'}; font-weight:700;">₹${m.fundBalance.toLocaleString('en-IN')}</td>
+          ${payoutHTML}
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const fullSlotShare = Math.floor(totalFund * 0.2);
+
+      document.getElementById("totalFundDisplay").textContent = "₹" + totalFund.toLocaleString("en-IN");
+      document.getElementById("joiningFeesDisplay").textContent = "₹" + joiningFeesTotal.toLocaleString("en-IN");
+      document.getElementById("perWinnerDisplay").textContent = "₹" + fullSlotShare.toLocaleString("en-IN");
+
+      document.getElementById("fundBreakdownNote").innerHTML =
+        `Fund Composition: <strong>₹${penaltiesTotal.toLocaleString("en-IN")}</strong> (Fines &amp; Penalties) + ` +
+        `<strong>₹${joiningFeesTotal.toLocaleString("en-IN")}</strong> (Joining Fees Received) = ` +
+        `<strong>₹${totalFund.toLocaleString("en-IN")}</strong> Total Pool`;
+    }
+
+    function shareStandingsToWhatsApp() {
+      if (members.length === 0) return;
+
+      const penaltiesTotal = members.reduce((sum, m) => sum + m.fundBalance, 0);
+      const totalFund = penaltiesTotal + joiningFeesTotal;
+      const ranked = computeRankedPayouts(totalFund);
+
+      let msg = `*🏆 WARJISH LIVE STANDINGS 🏆*\n`;
+      msg += `⏳ *Distribution Countdown:* ${currentCycleInfo.daysLeft} days left (${formatShortDate(currentCycleInfo.cycleEnd)})\n`;
+      msg += `💰 *Total Warjish Fund:* ₹${totalFund.toLocaleString('en-IN')} (Fines: ₹${penaltiesTotal.toLocaleString('en-IN')} + Joining Fees: ₹${joiningFeesTotal.toLocaleString('en-IN')})\n\n`;
+
+      ranked.forEach((m) => {
+        const isWinner = m.sharePct > 0;
+        const badge = m.isHawaldar ? "🚨" : (isWinner ? "🥇" : "💀");
+        const suffix = m.isHawaldar
+          ? " *[HAWALDAR ALERT]*"
+          : (isWinner ? ` *(Est. Payout: ₹${m.payoutAmount.toLocaleString('en-IN')} / ${formatPct(m.sharePct)})*` : "");
+        msg += `${m.rank}. ${badge} *${m.name}*${suffix}: ${m.misses} missed ${m.misses === 1 ? 'day' : 'days'} (Paid: ₹${m.fundBalance.toLocaleString('en-IN')})\n`;
+      });
+
+      const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    // --- New Member Joining Form Submission & Popup Handler ---
+    function closeSuccessPopupAndReset() {
+      document.getElementById("successPopup").classList.remove("active");
+      document.getElementById("warjishJoinForm").reset();
+      const statusEl = document.getElementById("appFormStatus");
+      statusEl.className = "form-status";
+      statusEl.style.display = "none";
+    }
+
+    function submitJoinApplication(event) {
+      event.preventDefault();
+
+      const btn = document.getElementById("submitAppBtn");
+      const statusEl = document.getElementById("appFormStatus");
+
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+      statusEl.className = "form-status";
+      statusEl.style.display = "none";
+
+      const payload = {
+        type: "application",
+        fullName: document.getElementById("appName").value.trim(),
+        whatsapp: document.getElementById("appPhone").value.trim(),
+        location: document.getElementById("appLocation").value.trim(),
+        referredBy: document.getElementById("appReferral").value.trim(),
+        weightKg: document.getElementById("appWeight").value.trim(),
+        hasTracker: document.getElementById("appTracker").value,
+        gym: document.getElementById("appGym").value.trim(),
+        consistency: document.getElementById("appConsistency").value,
+        whyJoin: document.getElementById("appWhy").value.trim(),
+        hawaldarConfidence: document.getElementById("appHawaldar").value.trim(),
+        agreedAll: document.getElementById("chkRules").checked && document.getElementById("chkConduct").checked
+      };
+
+      fetch(VISITOR_LOGGER_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        document.getElementById("successPopup").classList.add("active");
+      })
+      .catch(() => {
+        statusEl.className = "form-status error";
+        statusEl.style.display = "block";
+        statusEl.textContent = "⚠️ Could not submit right now. Please check your connection and try again.";
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = "Submit Application";
+      });
+    }
+
+    initTracker();
+    loadOfficialMeme();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+  </script>
+</body>
+</html>
+    // Register Service Worker for Android "Install App" prompt
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

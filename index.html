@@ -448,6 +448,51 @@
       gap: 0.45rem;
     }
 
+    /* Live Geo-Tagged Check-In Box */
+    .checkin-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+      text-align: center;
+    }
+
+    .btn-checkin {
+      width: 100%;
+      background: var(--green);
+      color: #0b0d10;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .btn-checkin:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .checkin-status {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .checkin-preview {
+      margin-top: 0.75rem;
+      width: 100%;
+      max-width: 280px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      display: none;
+    }
+
     /* Single Official Meme Card */
     .single-meme-container {
       display: flex;
@@ -1159,6 +1204,25 @@
         <span id="syncModeBadge" style="font-size: 0.78rem; color: var(--text-muted);">Syncing with Sheet...</span>
       </div>
 
+      <!-- Live Geo-Tagged Camera Check-In (Android & iOS) -->
+      <div class="checkin-box">
+        <input
+          type="file"
+          id="liveCheckinInput"
+          accept="image/*"
+          capture="environment"
+          style="display:none"
+          onchange="handleGeoCheckinPhoto(event)"
+        />
+        <button type="button" class="btn-checkin" id="checkinBtn" onclick="startGeoCheckin()">
+          📸 Live Geo-Tagged Check-In
+        </button>
+        <div class="checkin-status" id="checkinStatus">
+          Takes a live camera photo stamped with GPS location &amp; time.
+        </div>
+        <img id="checkinPreview" class="checkin-preview" alt="Stamped check-in preview" />
+      </div>
+
       <div id="resetNoticeBanner" class="reset-notice"></div>
 
       <div class="fund-summary-bar">
@@ -1626,7 +1690,6 @@
       }
     }
 
-    // Pause anthem when the user clicks/taps inside the meme iframe
     window.addEventListener("blur", function () {
       setTimeout(function () {
         const activeEl = document.activeElement;
@@ -1813,6 +1876,124 @@
         sel.value = saved;
         sendVisitorLog(saved);
       }
+    }
+
+    // --- Live Geo-Tagged Check-In (Android & iOS Compatible) ---
+    let pendingGeoCoords = null;
+
+    function startGeoCheckin() {
+      const statusEl = document.getElementById("checkinStatus");
+      let member = "";
+      try { member = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
+
+      if (!member || member === "Guest") {
+        alert("Please select your name from the 'Who are you?' popup first before checking in.");
+        const gate = document.getElementById("entryGate");
+        if (gate) gate.classList.remove("hidden");
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = "⚠️ GPS is not supported on this browser.";
+        return;
+      }
+
+      statusEl.textContent = "📍 Locking GPS location...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          pendingGeoCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy
+          };
+          statusEl.textContent = `📍 GPS locked (±${Math.round(pos.coords.accuracy)}m). Opening camera...`;
+          document.getElementById("liveCheckinInput").click();
+        },
+        () => {
+          statusEl.textContent = "⚠️ Please allow Location access in your browser/phone settings and try again.";
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    }
+
+    function handleGeoCheckinPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !pendingGeoCoords) return;
+
+      const statusEl = document.getElementById("checkinStatus");
+      const previewEl = document.getElementById("checkinPreview");
+      const btn = document.getElementById("checkinBtn");
+
+      let member = "Member";
+      try { member = localStorage.getItem("warjish_member_name") || "Member"; } catch (e) {}
+
+      statusEl.textContent = "⏳ Stamping photo & submitting check-in...";
+      btn.disabled = true;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxWidth = 960;
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          // Semi-transparent bottom watermark bar
+          const barH = Math.max(76, Math.round(canvas.height * 0.13));
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+          ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+
+          const nowStr = new Date().toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "medium"
+          });
+          const gpsStr = `GPS: ${pendingGeoCoords.lat.toFixed(5)}, ${pendingGeoCoords.lng.toFixed(5)} (±${Math.round(pendingGeoCoords.accuracy)}m)`;
+
+          const fontSize = Math.max(16, Math.round(canvas.width * 0.028));
+          ctx.fillStyle = "#F5B942";
+          ctx.font = `bold ${fontSize}px sans-serif`;
+          ctx.fillText(`WARJISH CHECK-IN  •  ${member}`, 18, canvas.height - barH + fontSize + 10);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `${Math.round(fontSize * 0.85)}px sans-serif`;
+          ctx.fillText(`${nowStr}   |   ${gpsStr}`, 18, canvas.height - 16);
+
+          const stampedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          previewEl.src = stampedDataUrl;
+          previewEl.style.display = "inline-block";
+
+          fetch(VISITOR_LOGGER_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              type: "checkin",
+              member: member,
+              lat: pendingGeoCoords.lat,
+              lng: pendingGeoCoords.lng,
+              accuracy: pendingGeoCoords.accuracy,
+              photoBase64: stampedDataUrl
+            })
+          })
+          .then(() => {
+            statusEl.innerHTML = `✅ <strong>Check-in logged!</strong> Done Today updated &amp; GPS saved.`;
+          })
+          .catch(() => {
+            statusEl.textContent = "⚠️ Upload failed. Please check internet and try again.";
+          })
+          .finally(() => {
+            btn.disabled = false;
+            event.target.value = "";
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?output=csv";

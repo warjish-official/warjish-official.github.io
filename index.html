@@ -121,6 +121,51 @@
       border-color: var(--gold);
     }
 
+    .entry-pin {
+      width: 100%;
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.78rem 0.9rem;
+      font-size: 1.1rem;
+      letter-spacing: 0.5em;
+      text-align: center;
+      font-family: inherit;
+      margin-bottom: 1.15rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .entry-pin:focus { border-color: var(--gold); }
+    .entry-auth-msg {
+      font-size: 0.85rem;
+      color: var(--accent);
+      min-height: 1.2em;
+      margin-bottom: 0.75rem;
+    }
+    .entry-switch {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 0.8rem;
+      font-family: inherit;
+    }
+    .captcha-row { display: flex; gap: 0.6rem; align-items: center; }
+    .captcha-row input { flex: 1; }
+    .captcha-refresh {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
     .entry-btn {
       background: var(--accent);
       color: #fff;
@@ -1109,11 +1154,21 @@
       <h2>The Warjish Constitution</h2>
       <p>Official Charter &amp; Live Fine Standings</p>
       <label for="memberIdentitySelect" class="entry-label">Who are you?</label>
-      <select id="memberIdentitySelect" class="entry-select" aria-label="Who are you?">
+      <select id="memberIdentitySelect" class="entry-select" aria-label="Who are you?" onchange="onIdentityChange()">
         <option value="Guest">Guest / Non-member</option>
         <option disabled>Loading members...</option>
       </select>
-      <button class="entry-btn" type="button" onclick="enterSiteWithAnthem()">Enter the RR Free Zone</button>
+      <div id="pinBlock" style="display:none">
+        <label for="memberPinInput" class="entry-label" id="pinLabel">Enter your 4-digit PIN</label>
+        <input id="memberPinInput" class="entry-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="••••" />
+        <div id="pinConfirmBlock" style="display:none">
+          <label for="memberPinConfirm" class="entry-label">Confirm your new PIN</label>
+          <input id="memberPinConfirm" class="entry-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" />
+        </div>
+      </div>
+      <div class="entry-auth-msg" id="entryAuthMsg"></div>
+      <button class="entry-btn" type="button" id="entryBtn" onclick="enterSiteWithAnthem()">Enter the RR Free Zone</button>
+      <div><button class="entry-switch" type="button" id="switchMemberBtn" style="display:none" onclick="switchMember()">Not you? Switch member</button></div>
     </div>
   </div>
 
@@ -1258,6 +1313,7 @@
             🔒 Check-Out Photo / Tracker Details
           </button>
         </div>
+        <div class="checkin-note" id="loginStateLine"></div>
         <div class="checkin-note" id="checkoutHint">
           Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery.
         </div>
@@ -1695,6 +1751,15 @@
           </label>
         </div>
 
+        <div class="form-group full">
+          <label for="appCaptcha" id="captchaLabel">Captcha: What is 3 + 4? *</label>
+          <div class="captcha-row">
+            <input type="number" id="appCaptcha" required inputmode="numeric" placeholder="Your answer" />
+            <button type="button" class="captcha-refresh" onclick="newCaptcha()" aria-label="New captcha question">↻ New</button>
+          </div>
+          <input type="text" id="appWebsite" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true" />
+        </div>
+
         <button type="submit" class="btn-submit-app" id="submitAppBtn">Submit Application</button>
         <div class="form-status" id="appFormStatus"></div>
       </form>
@@ -1873,11 +1938,74 @@
       };
     }
 
+    // --- Member PIN Login (server-verified via Warjish Auth backend) ---
+    const AUTH_URL = "https://script.google.com/macros/s/AKfycbyPlhGxzUW80lUPICZQeBkKzzlgGVhtj3Oorik4DnKP_wOsqf9kCq7l7RDkENUxcLKg/exec";
+    let pinSetMode = false;
+
+    function getAuthMember() {
+      try {
+        const m = localStorage.getItem("warjish_auth_member") || "";
+        const t = localStorage.getItem("warjish_auth_token") || "";
+        return (m && t) ? m : "";
+      } catch (e) { return ""; }
+    }
+
+    function authRequest(payload) {
+      return fetch(AUTH_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(r => r.json());
+    }
+
+    function onIdentityChange() {
+      pinSetMode = false;
+      const sel = document.getElementById("memberIdentitySelect");
+      const chosen = sel ? sel.value : "Guest";
+      const loggedIn = getAuthMember();
+      const pinBlock = document.getElementById("pinBlock");
+      const msg = document.getElementById("entryAuthMsg");
+      document.getElementById("pinConfirmBlock").style.display = "none";
+      document.getElementById("memberPinInput").value = "";
+      document.getElementById("memberPinConfirm").value = "";
+      if (chosen === "Guest") {
+        pinBlock.style.display = "none";
+        msg.textContent = "Non-members can browse, but Check-In / Check-Out stay locked.";
+      } else if (chosen === loggedIn) {
+        pinBlock.style.display = "none";
+        msg.textContent = "✅ Logged in as " + chosen + " on this device.";
+      } else {
+        pinBlock.style.display = "block";
+        document.getElementById("pinLabel").textContent = "Enter your 4-digit PIN";
+        msg.textContent = "First time? Enter any 4-digit PIN and you will be asked to set it.";
+      }
+      document.getElementById("switchMemberBtn").style.display = loggedIn ? "inline-block" : "none";
+    }
+
+    function switchMember() {
+      try {
+        localStorage.removeItem("warjish_auth_member");
+        localStorage.removeItem("warjish_auth_token");
+        localStorage.removeItem("warjish_member_name");
+      } catch (e) {}
+      pinSetMode = false;
+      onIdentityChange();
+      updateCheckoutButtonState();
+    }
+
+    function finishEntry(identityForLog) {
+      sendVisitorLog(identityForLog);
+      updateCheckoutButtonState();
+      entryGate.classList.add("hidden");
+      manuallyPaused = false;
+      audioEl.play().then(syncPlayerUI).catch(err => {
+        console.error("Playback error:", err);
+        syncPlayerUI();
+      });
+    }
+
     function sendVisitorLog(forcedMember) {
       if (!VISITOR_LOGGER_URL || VISITOR_LOGGER_URL.indexOf("http") !== 0) return;
-      try {
-        if (sessionStorage.getItem("warjish_visit_logged") === "1") return;
-      } catch (e) {}
 
       const tracking = extractTrackingParams();
       const deviceInfo = detectDeviceDetails();
@@ -1898,8 +2026,6 @@
         keepalive: true,
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
-      }).then(() => {
-        try { sessionStorage.setItem("warjish_visit_logged", "1"); } catch (e) {}
       }).catch(() => {});
     }
 
@@ -1908,8 +2034,7 @@
       const sel = document.getElementById("memberIdentitySelect");
       if (!sel) return;
 
-      let saved = "";
-      try { saved = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
+      let saved = getAuthMember();
 
       const names = (memberList || [])
         .map(m => String(m.name || "").trim())
@@ -1926,8 +2051,8 @@
 
       if (saved && Array.from(sel.options).some(o => o.value === saved)) {
         sel.value = saved;
-        sendVisitorLog(saved);
       }
+      onIdentityChange();
     }
 
     // --- Live Geo-Tagged Check-In & Check-Out (Android & iOS Compatible) ---
@@ -1943,14 +2068,25 @@
       const hintEl = document.getElementById("checkoutHint");
       if (!checkoutBtn || !hintEl) return;
 
-      let member = "";
+      const member = getAuthMember();
       let checkedInDate = "";
       try {
-        member = localStorage.getItem("warjish_member_name") || "";
         checkedInDate = localStorage.getItem("warjish_checked_in_date_" + member) || "";
       } catch (e) {}
 
-      const hasCheckedInToday = member && member !== "Guest" && checkedInDate === getTodayISTKey();
+      const checkinBtn = document.getElementById("checkinBtn");
+      const loginLine = document.getElementById("loginStateLine");
+      if (checkinBtn) {
+        checkinBtn.disabled = !member;
+        checkinBtn.textContent = member ? "📸 Check-In Photo" : "🔒 Check-In Photo";
+      }
+      if (loginLine) {
+        loginLine.textContent = member
+          ? "✅ Logged in as " + member
+          : "🔒 Login with your member PIN to unlock Check-In / Check-Out.";
+      }
+
+      const hasCheckedInToday = member && checkedInDate === getTodayISTKey();
       if (hasCheckedInToday) {
         checkoutBtn.disabled = false;
         checkoutBtn.textContent = "📸 Check-Out Photo / Tracker Details";
@@ -1958,17 +2094,18 @@
       } else {
         checkoutBtn.disabled = true;
         checkoutBtn.textContent = "🔒 Check-Out Photo / Tracker Details";
-        hintEl.textContent = "Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery.";
+        hintEl.textContent = member
+          ? "Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery."
+          : "Check-In / Check-Out are locked for non-members. Members: log in with your PIN on the entry screen.";
       }
     }
 
     function startGeoPhoto(mode) {
       const statusEl = document.getElementById("checkinStatus");
-      let member = "";
-      try { member = localStorage.getItem("warjish_member_name") || ""; } catch (e) {}
+      const member = getAuthMember();
 
-      if (!member || member === "Guest") {
-        alert("Please select your name from the 'Who are you?' popup first before punching a photo.");
+      if (!member) {
+        alert("Please log in with your member PIN first. Check-In / Check-Out are locked for non-members.");
         const gate = document.getElementById("entryGate");
         if (gate) gate.classList.remove("hidden");
         return;
@@ -2023,8 +2160,7 @@
       const checkinBtn = document.getElementById("checkinBtn");
       const checkoutBtn = document.getElementById("checkoutBtn");
 
-      let member = "Member";
-      try { member = localStorage.getItem("warjish_member_name") || "Member"; } catch (e) {}
+      const member = getAuthMember() || "Member";
 
       statusEl.textContent = `⏳ Stamping photo & submitting ${isCheckout ? "Check-Out" : "Check-In"}...`;
       checkinBtn.disabled = true;
@@ -2249,23 +2385,77 @@
     audioEl.addEventListener("pause", syncPlayerUI);
     audioEl.addEventListener("ended", syncPlayerUI);
 
-    function enterSiteWithAnthem() {
+    async function enterSiteWithAnthem() {
       const sel = document.getElementById("memberIdentitySelect");
       const chosen = sel ? sel.value : "Guest";
+      const msg = document.getElementById("entryAuthMsg");
+      const btn = document.getElementById("entryBtn");
 
+      // Non-member: no PIN, never remembered, check-in/out stay locked.
+      if (chosen === "Guest") {
+        try { localStorage.removeItem("warjish_member_name"); } catch (e) {}
+        finishEntry("Non-member");
+        return;
+      }
+
+      // Already logged in on this device: no PIN asked again.
+      if (chosen === getAuthMember()) {
+        finishEntry(chosen);
+        return;
+      }
+
+      const pin = document.getElementById("memberPinInput").value.trim();
+      if (!/^[0-9]{4}$/.test(pin)) {
+        msg.textContent = "Please enter your 4-digit PIN.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = pinSetMode ? "Setting PIN..." : "Verifying PIN...";
       try {
-        localStorage.setItem("warjish_member_name", chosen);
+        if (pinSetMode) {
+          const confirm = document.getElementById("memberPinConfirm").value.trim();
+          if (pin !== confirm) {
+            msg.textContent = "PINs do not match. Try again.";
+            return;
+          }
+          const res = await authRequest({ action: "setPin", name: chosen, pin: pin });
+          if (!res.ok) { msg.textContent = res.error || "Could not set PIN."; return; }
+          saveAuth(res);
+          finishEntry(chosen);
+          return;
+        }
+
+        const res = await authRequest({ action: "login", name: chosen, pin: pin });
+        if (res.ok) {
+          saveAuth(res);
+          finishEntry(chosen);
+          return;
+        }
+        if (res.error === "NO_PIN") {
+          pinSetMode = true;
+          document.getElementById("pinLabel").textContent = "Set your 4-digit PIN (first login)";
+          document.getElementById("pinConfirmBlock").style.display = "block";
+          document.getElementById("memberPinInput").value = "";
+          msg.textContent = "Welcome, " + chosen + "! Set your PIN — you will use it on every device.";
+          return;
+        }
+        msg.textContent = res.error || "Login failed.";
+      } catch (e) {
+        msg.textContent = "Could not reach the login server. Check internet and try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enter the RR Free Zone";
+      }
+    }
+
+    function saveAuth(res) {
+      try {
+        localStorage.setItem("warjish_auth_member", res.name);
+        localStorage.setItem("warjish_auth_token", res.token || "1");
+        localStorage.setItem("warjish_member_name", res.name);
       } catch (e) {}
-
-      sendVisitorLog(chosen);
-      updateCheckoutButtonState();
-
-      entryGate.classList.add("hidden");
-      manuallyPaused = false;
-      audioEl.play().then(syncPlayerUI).catch(err => {
-        console.error("Playback error:", err);
-        syncPlayerUI();
-      });
+      pinSetMode = false;
     }
 
     function trySilentAutoplay() {
@@ -2602,8 +2792,30 @@
       statusEl.style.display = "none";
     }
 
+    let captchaAnswer = 0;
+    function newCaptcha() {
+      const a = 2 + Math.floor(Math.random() * 8);
+      const b = 2 + Math.floor(Math.random() * 8);
+      captchaAnswer = a + b;
+      const label = document.getElementById("captchaLabel");
+      if (label) label.textContent = "Captcha: What is " + a + " + " + b + "? *";
+      const input = document.getElementById("appCaptcha");
+      if (input) input.value = "";
+    }
+    newCaptcha();
+
     function submitJoinApplication(event) {
       event.preventDefault();
+
+      const statusEl0 = document.getElementById("appFormStatus");
+      if (document.getElementById("appWebsite").value) return; // honeypot: bot
+      if (parseInt(document.getElementById("appCaptcha").value, 10) !== captchaAnswer) {
+        statusEl0.className = "form-status error";
+        statusEl0.style.display = "block";
+        statusEl0.textContent = "⚠️ Wrong captcha answer. Please try the new question.";
+        newCaptcha();
+        return;
+      }
 
       const btn = document.getElementById("submitAppBtn");
       const statusEl = document.getElementById("appFormStatus");
@@ -2636,6 +2848,7 @@
       })
       .then(() => {
         document.getElementById("successPopup").classList.add("active");
+        newCaptcha();
       })
       .catch(() => {
         statusEl.className = "form-status error";

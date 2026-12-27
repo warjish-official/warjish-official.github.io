@@ -1754,10 +1754,18 @@
       if (!container || !badge) return;
 
       try {
-        const url = `${VISITOR_LOGGER_URL}?sheet=${encodeURIComponent("OFFICIAL MEME")}&t=${Date.now()}`;
-        const res = await fetch(url);
+        // Read the "Official Meme" tab from the published sheet CSV.
+        // (The Apps Script doGet returned an empty list for this tab, so the
+        // site now reads the published tab directly. Paste the reel link in
+        // cell A1 of the "Official Meme" tab; an optional caption goes in B1.)
+        const memeCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?gid=1450186895&single=true&output=csv";
+        const res = await fetch(`${memeCsvUrl}&t=${Date.now()}`);
         if (!res.ok) throw new Error("Failed to load meme");
-        const data = await res.json();
+        const csvText = await res.text();
+        const urlMatch = csvText.match(/https?:\/\/[^\s",]+instagram\.com\/(?:reel|p|tv)\/[A-Za-z0-9_-]+[^\s",]*/i);
+        const firstRow = csvText.split(/\r?\n/).find(line => line.trim()) || "";
+        const captionMatch = firstRow.match(/"([^"]*)"\s*,\s*"?([^",]*)"?\s*$/) || firstRow.match(/^[^,]*,\s*"?([^",]*)"?\s*$/);
+        const data = { items: urlMatch ? [{ url: urlMatch[0], caption: (captionMatch && captionMatch[2] ? captionMatch[2] : (captionMatch ? captionMatch[1] : "")).trim() }] : [] };
 
         if (!data.items || data.items.length === 0) {
           badge.textContent = "No link yet";
@@ -1783,7 +1791,7 @@
               title="Official Warjish Meme">
             </iframe>
           </div>
-          ${item.caption ? `<div class="meme-caption">${item.caption}</div>` : ""}
+          ${item.caption ? `<div class="meme-caption">${item.caption.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>` : ""}
         `;
 
         card.addEventListener("pointerdown", pauseAnthemForMeme);

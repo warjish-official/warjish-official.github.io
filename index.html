@@ -1241,19 +1241,28 @@
           style="display:none"
           onchange="handleGeoPhoto(event)"
         />
+        <!-- Check-out input has NO capture attribute, so phones offer
+             gallery upload (for fitness tracker screenshots) as well as camera -->
+        <input
+          type="file"
+          id="checkoutGalleryInput"
+          accept="image/*"
+          style="display:none"
+          onchange="handleGeoPhoto(event)"
+        />
         <div class="checkin-actions">
           <button type="button" class="btn-checkin" id="checkinBtn" onclick="startGeoPhoto('checkin')">
             📸 Check-In Photo
           </button>
           <button type="button" class="btn-checkout" id="checkoutBtn" onclick="startGeoPhoto('checkout')" disabled>
-            🔒 Check-Out Photo
+            🔒 Check-Out Photo / Tracker Details
           </button>
         </div>
         <div class="checkin-note" id="checkoutHint">
-          Check-Out unlocks automatically after you punch today's Check-In photo (for members without fitness trackers).
+          Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery.
         </div>
         <div class="checkin-status" id="checkinStatus">
-          Takes a live camera photo stamped with GPS location &amp; time.
+          Check-In is a live camera photo. Check-Out accepts a gallery upload (tracker screenshot) or camera photo. Both are stamped with GPS location &amp; time.
         </div>
         <img id="checkinPreview" class="checkin-preview" alt="Stamped photo preview" />
       </div>
@@ -1944,12 +1953,12 @@
       const hasCheckedInToday = member && member !== "Guest" && checkedInDate === getTodayISTKey();
       if (hasCheckedInToday) {
         checkoutBtn.disabled = false;
-        checkoutBtn.textContent = "📸 Check-Out Photo";
-        hintEl.textContent = "✅ Check-In punched today! Check-Out is unlocked.";
+        checkoutBtn.textContent = "📸 Check-Out Photo / Tracker Details";
+        hintEl.textContent = "✅ Check-In punched today! Upload your check-out photo or fitness tracker screenshot from the gallery.";
       } else {
         checkoutBtn.disabled = true;
-        checkoutBtn.textContent = "🔒 Check-Out Photo";
-        hintEl.textContent = "Check-Out unlocks automatically after you punch today's Check-In photo (for members without fitness trackers).";
+        checkoutBtn.textContent = "🔒 Check-Out Photo / Tracker Details";
+        hintEl.textContent = "Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery.";
       }
     }
 
@@ -1991,8 +2000,10 @@
             lng: pos.coords.longitude,
             accuracy: pos.coords.accuracy
           };
-          statusEl.textContent = `📍 GPS locked (±${Math.round(pos.coords.accuracy)}m). Opening camera...`;
-          document.getElementById("liveCameraInput").click();
+          statusEl.textContent = mode === "checkout"
+            ? `📍 GPS locked (±${Math.round(pos.coords.accuracy)}m). Choose check-out photo / tracker screenshot...`
+            : `📍 GPS locked (±${Math.round(pos.coords.accuracy)}m). Opening camera...`;
+          document.getElementById(mode === "checkout" ? "checkoutGalleryInput" : "liveCameraInput").click();
         },
         () => {
           statusEl.textContent = "⚠️ Please allow Location access in your browser/phone settings and try again.";
@@ -2027,15 +2038,18 @@
           const scale = Math.min(1, maxWidth / img.width);
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          const imgH = Math.round(img.height * scale);
+          const barH = Math.max(76, Math.round(imgH * 0.13));
+          // For check-out (often a tracker screenshot) the stamp bar is
+          // appended below the image so no tracker data is covered.
+          canvas.height = isCheckout ? imgH + barH : imgH;
+          const barY = isCheckout ? imgH : imgH - barH;
 
           const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, imgH);
 
-          // Semi-transparent bottom watermark bar
-          const barH = Math.max(76, Math.round(canvas.height * 0.13));
-          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-          ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+          ctx.fillStyle = isCheckout ? "rgba(0, 0, 0, 0.92)" : "rgba(0, 0, 0, 0.72)";
+          ctx.fillRect(0, barY, canvas.width, barH);
 
           const nowStr = new Date().toLocaleString("en-IN", {
             dateStyle: "medium",
@@ -2049,12 +2063,12 @@
           ctx.fillText(
             `WARJISH ${isCheckout ? "CHECK-OUT" : "CHECK-IN"}  •  ${member}`,
             18,
-            canvas.height - barH + fontSize + 10
+            barY + fontSize + 10
           );
 
           ctx.fillStyle = "#FFFFFF";
           ctx.font = `${Math.round(fontSize * 0.85)}px sans-serif`;
-          ctx.fillText(`${nowStr}   |   ${gpsStr}`, 18, canvas.height - 16);
+          ctx.fillText(`${nowStr}   |   ${gpsStr}`, 18, barY + barH - 16);
 
           const stampedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
           previewEl.src = stampedDataUrl;
@@ -2078,7 +2092,7 @@
               try { localStorage.setItem("warjish_checked_in_date_" + member, getTodayISTKey()); } catch (err) {}
               statusEl.innerHTML = `✅ <strong>Check-In logged!</strong> Done Today updated &amp; Check-Out unlocked.`;
             } else {
-              statusEl.innerHTML = `✅ <strong>Check-Out logged!</strong> Workout photo saved to Drive &amp; GPS recorded.`;
+              statusEl.innerHTML = `✅ <strong>Check-Out / Tracker Details logged!</strong> Photo saved to Drive &amp; GPS recorded.`;
             }
           })
           .catch(() => {

@@ -2058,6 +2058,8 @@
     // --- Live Geo-Tagged Check-In & Check-Out (Android & iOS Compatible) ---
     let pendingGeoCoords = null;
     let pendingPhotoMode = "checkin"; // "checkin" or "checkout"
+    let pendingPhotoFile = null;
+    let pendingPhotoInput = null;
 
     function getTodayISTKey() {
       return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -2127,9 +2129,16 @@
       }
 
       pendingPhotoMode = mode;
+      pendingGeoCoords = null;
+      pendingPhotoFile = null;
       const label = mode === "checkout" ? "Check-Out" : "Check-In";
-      statusEl.textContent = `📍 Locking GPS for ${label}...`;
+      statusEl.textContent = mode === "checkout"
+        ? "📍 Locking GPS... choose your check-out photo / tracker screenshot."
+        : "📍 Locking GPS... opening camera.";
 
+      // GPS runs in parallel. The file input must be clicked immediately
+      // inside the tap handler: iOS Safari blocks input.click() after an
+      // async callback, which silently broke check-in on iPhone.
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           pendingGeoCoords = {
@@ -2137,21 +2146,36 @@
             lng: pos.coords.longitude,
             accuracy: pos.coords.accuracy
           };
-          statusEl.textContent = mode === "checkout"
-            ? `📍 GPS locked (±${Math.round(pos.coords.accuracy)}m). Choose check-out photo / tracker screenshot...`
-            : `📍 GPS locked (±${Math.round(pos.coords.accuracy)}m). Opening camera...`;
-          document.getElementById(mode === "checkout" ? "checkoutGalleryInput" : "liveCameraInput").click();
+          if (pendingPhotoFile) {
+            const f = pendingPhotoFile, inp = pendingPhotoInput;
+            pendingPhotoFile = null;
+            processGeoPhoto(f, inp);
+          }
         },
         () => {
+          pendingPhotoFile = null;
           statusEl.textContent = "⚠️ Please allow Location access in your browser/phone settings and try again.";
         },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
       );
+
+      document.getElementById(mode === "checkout" ? "checkoutGalleryInput" : "liveCameraInput").click();
     }
 
     function handleGeoPhoto(event) {
       const file = event.target.files && event.target.files[0];
-      if (!file || !pendingGeoCoords) return;
+      if (!file) return;
+      if (!pendingGeoCoords) {
+        // Photo chosen before GPS locked (common on iPhone): hold it.
+        pendingPhotoFile = file;
+        pendingPhotoInput = event.target;
+        document.getElementById("checkinStatus").textContent = "📍 Photo ready. Waiting for GPS lock...";
+        return;
+      }
+      processGeoPhoto(file, event.target);
+    }
+
+    function processGeoPhoto(file, inputEl) {
 
       const mode = pendingPhotoMode;
       const isCheckout = mode === "checkout";
@@ -2237,7 +2261,7 @@
           .finally(() => {
             checkinBtn.disabled = false;
             updateCheckoutButtonState();
-            event.target.value = "";
+            if (inputEl) inputEl.value = "";
           });
         };
         img.src = e.target.result;

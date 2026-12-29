@@ -1315,7 +1315,7 @@
         </div>
         <div class="checkin-note" id="loginStateLine"></div>
         <div class="checkin-note" id="checkoutHint">
-          Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery.
+          Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot — choose from your album/gallery or click a live photo.
         </div>
         <div class="checkin-status" id="checkinStatus">
           Check-In is a live camera photo. Check-Out accepts a gallery upload (tracker screenshot) or camera photo. Both are stamped with GPS location &amp; time.
@@ -1453,6 +1453,14 @@
       <div class="callout">
         <strong>3.5 Offline / Internet Outage Verification (Conference Call Proof):</strong> In the event a Warjisher is unable to share his check-in photo, check-out photo, or fitness tracker screenshot in the group due to the absence or disruption of internet connectivity, he must initiate a <strong>live conference call</strong> (video calls strongly preferred) with <strong>at least two (2) active Warjishers</strong> as real-time verification proof of his workout.
       </div>
+      <div class="clause">
+        <strong class="title">3.6 Check-In &amp; Check-Out Exclusively Through the Warjish Application:</strong>
+        <ul>
+          <li>Every Warjisher shall record his daily check-in and check-out <strong>exclusively through the official Warjish application/website</strong>. The check-in photo (Article 3.1), check-out photo (Article 3.3) and fitness tracker screenshot (Article 3.2) shall be uploaded directly on the Warjish application/website.</li>
+          <li>Geo-tagging having been enabled on the Warjish application, each check-in and check-out shall record the Warjisher's <strong>precise location and the precise time</strong> of check-in or check-out, as applicable, and the same shall be the official record for verification of duration and cut-off compliance under this Article.</li>
+          <li>Any check-in photo, check-out photo or tracker screenshot shared only on WhatsApp or any other medium outside the Warjish application/website shall <strong>not be accepted as valid proof</strong>, and the workout shall be treated as unverified, attracting the fine under Article 4.1. The Offline / Internet Outage Verification under Article 3.5 shall continue to apply where connectivity is genuinely unavailable.</li>
+        </ul>
+      </div>
     </article>
 
     <article id="art4">
@@ -1492,11 +1500,14 @@
         </ul>
       </div>
       <div class="clause">
-        <strong class="title">5.3 Medical Emergency Exception (Sole Exemption):</strong>
+        <strong class="title">5.3 Medical Emergency &amp; Approved Medical Leave:</strong>
         <ul>
-          <li>Genuine <strong>medical emergencies</strong> are the <strong>only and absolute sole exception</strong> to missing a workout without incurring a fine.</li>
-          <li><strong>Mandatory Prior Notice:</strong> A Warjisher seeking a medical exemption <strong>must notify and request the Committee in writing prior to missing the workout</strong>. Post-facto excuses will not be entertained.</li>
+          <li>Genuine <strong>medical emergencies</strong> are the <strong>only ground</strong> on which a Warjisher may be granted medical leave from a mandatory workout.</li>
+          <li><strong>Mandatory Prior Notice:</strong> A Warjisher seeking medical leave <strong>must notify and request the Committee in writing prior to missing the workout</strong>. Post-facto excuses will not be entertained.</li>
           <li><strong>Committee Discretion:</strong> The <strong>Warjish Committee</strong> holds sole and final authority to evaluate the genuineness of the medical emergency on a <strong>case-by-case basis</strong>. Minor fatigue, laziness, or routine soreness will be summarily rejected and met with fines and ridicule.</li>
+          <li><strong>Medical Leave Fine:</strong> Approval of medical leave shall <strong>not exempt</strong> the Warjisher from fine. A Warjisher on approved medical leave shall pay a fine of <strong>&rupee;100 per workout day</strong> of absence, in lieu of the standard fine of &rupee;500 under Article 4.1. Sundays, being the official rest day under Article 2.3, shall not be counted and shall attract no fine under this clause.</li>
+          <li><strong>Seven-Day Cap:</strong> The fine under this clause shall be levied for a maximum of <strong>seven (7) workout days</strong> per continuous period of approved medical leave, and shall not exceed <strong>&rupee;700</strong> in aggregate for such period. Where the medical emergency continues beyond seven workout days, <strong>no fine shall be payable from the eighth workout day onwards</strong>, for so long as the medical leave remains approved by the Committee.</li>
+          <li>All fines collected under this clause shall be credited to the <strong>Warjish Fund</strong> under Article 7.1.</li>
         </ul>
       </div>
     </article>
@@ -2097,7 +2108,7 @@
         checkoutBtn.disabled = true;
         checkoutBtn.textContent = "🔒 Check-Out Photo / Tracker Details";
         hintEl.textContent = member
-          ? "Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot from the gallery."
+          ? "Check-Out unlocks after today's Check-In photo. Then upload your check-out photo or fitness tracker screenshot — choose from your album/gallery or click a live photo."
           : "Check-In / Check-Out are locked for non-members. Members: log in with your PIN on the entry screen.";
       }
     }

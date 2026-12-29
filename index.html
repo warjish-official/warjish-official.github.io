@@ -1335,6 +1335,10 @@
           <strong id="joiningFeesDisplay" class="joining">₹0</strong>
         </div>
         <div class="fund-item">
+          <span>Medical Fund Received</span>
+          <strong id="medicalFundDisplay" class="joining">₹0</strong>
+        </div>
+        <div class="fund-item">
           <span>Full Slot Share (20%)</span>
           <strong id="perWinnerDisplay">₹0</strong>
         </div>
@@ -1349,7 +1353,7 @@
       </div>
 
       <div class="fund-breakdown-note" id="fundBreakdownNote">
-        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) = <strong>₹0</strong> Total Pool
+        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) + <strong>₹0</strong> (Medical Fund Received) = <strong>₹0</strong> Total Pool
       </div>
 
       <div class="table-wrap">
@@ -2353,6 +2357,7 @@
 
     let members = [];
     let joiningFeesTotal = 0;
+    let medicalFundTotal = 0;
     let currentCycleInfo = null;
 
     // --- Audio Autoplay, Welcome Splash Unlock, Play/Pause & Time-Synced Lyrics ---
@@ -2608,6 +2613,11 @@
       return normalized === "joiningfee" || normalized === "joiningfees" || normalized === "entryfee" || normalized === "entryfees";
     }
 
+    function isMedicalFundRow(label) {
+      const normalized = label.toLowerCase().replace(/[^a-z]/g, "");
+      return normalized === "medicalfund" || normalized === "medicalfundreceived" || normalized === "medicalfine" || normalized === "medicalfines" || normalized === "medicalfees";
+    }
+
     function computeRankedPayouts(totalFund) {
       const sorted = [...members].sort((a, b) => a.misses - b.misses || a.fundBalance - b.fundBalance || a.id - b.id);
       const n = sorted.length;
@@ -2672,6 +2682,7 @@
 
         let rawMembers = [];
         let sheetJoiningFees = 0;
+        let sheetMedicalFund = 0;
 
         lines.forEach((line, i) => {
           const cols = parseCSVRow(line);
@@ -2682,6 +2693,11 @@
 
           if (isJoiningFeeRow(name)) {
             sheetJoiningFees += amount;
+            return;
+          }
+
+          if (isMedicalFundRow(name)) {
+            sheetMedicalFund += amount;
             return;
           }
 
@@ -2703,12 +2719,14 @@
           if (matchesCycle1Snapshot) {
             rawMembers = rawMembers.map(m => ({ ...m, misses: 0, fundBalance: 0 }));
             sheetJoiningFees = 0;
+            sheetMedicalFund = 0;
             autoResetApplied = true;
           }
         }
 
         members = rawMembers;
         joiningFeesTotal = sheetJoiningFees;
+        medicalFundTotal = sheetMedicalFund;
 
         // Auto-populate the "Who are you?" dropdown from live Sheet roster
         populateMemberDropdown(members);
@@ -2743,7 +2761,7 @@
 
     function renderLeaderboard() {
       const penaltiesTotal = members.reduce((sum, m) => sum + m.fundBalance, 0);
-      const totalFund = penaltiesTotal + joiningFeesTotal;
+      const totalFund = penaltiesTotal + joiningFeesTotal + medicalFundTotal;
       const ranked = computeRankedPayouts(totalFund);
 
       const tbody = document.getElementById("leaderboardBody");
@@ -2787,11 +2805,13 @@
 
       document.getElementById("totalFundDisplay").textContent = "₹" + totalFund.toLocaleString("en-IN");
       document.getElementById("joiningFeesDisplay").textContent = "₹" + joiningFeesTotal.toLocaleString("en-IN");
+      document.getElementById("medicalFundDisplay").textContent = "₹" + medicalFundTotal.toLocaleString("en-IN");
       document.getElementById("perWinnerDisplay").textContent = "₹" + fullSlotShare.toLocaleString("en-IN");
 
       document.getElementById("fundBreakdownNote").innerHTML =
         `Fund Composition: <strong>₹${penaltiesTotal.toLocaleString("en-IN")}</strong> (Fines &amp; Penalties) + ` +
-        `<strong>₹${joiningFeesTotal.toLocaleString("en-IN")}</strong> (Joining Fees Received) = ` +
+        `<strong>₹${joiningFeesTotal.toLocaleString("en-IN")}</strong> (Joining Fees Received) + ` +
+        `<strong>₹${medicalFundTotal.toLocaleString("en-IN")}</strong> (Medical Fund Received) = ` +
         `<strong>₹${totalFund.toLocaleString("en-IN")}</strong> Total Pool`;
     }
 
@@ -2799,12 +2819,12 @@
       if (members.length === 0) return;
 
       const penaltiesTotal = members.reduce((sum, m) => sum + m.fundBalance, 0);
-      const totalFund = penaltiesTotal + joiningFeesTotal;
+      const totalFund = penaltiesTotal + joiningFeesTotal + medicalFundTotal;
       const ranked = computeRankedPayouts(totalFund);
 
       let msg = `*🏆 WARJISH LIVE STANDINGS 🏆*\n`;
       msg += `⏳ *Distribution Countdown:* ${currentCycleInfo.daysLeft} days left (${formatShortDate(currentCycleInfo.cycleEnd)})\n`;
-      msg += `💰 *Total Warjish Fund:* ₹${totalFund.toLocaleString('en-IN')} (Fines: ₹${penaltiesTotal.toLocaleString('en-IN')} + Joining Fees: ₹${joiningFeesTotal.toLocaleString('en-IN')})\n\n`;
+      msg += `💰 *Total Warjish Fund:* ₹${totalFund.toLocaleString('en-IN')} (Fines: ₹${penaltiesTotal.toLocaleString('en-IN')} + Joining Fees: ₹${joiningFeesTotal.toLocaleString('en-IN')} + Medical Fund: ₹${medicalFundTotal.toLocaleString('en-IN')})\n\n`;
 
       ranked.forEach((m) => {
         const isWinner = m.sharePct > 0;

@@ -1335,7 +1335,7 @@
           <strong id="joiningFeesDisplay" class="joining">₹0</strong>
         </div>
         <div class="fund-item">
-          <span>Medical Fund Received</span>
+          <span>Sick Leave Fines</span>
           <strong id="medicalFundDisplay" class="joining">₹0</strong>
         </div>
         <div class="fund-item">
@@ -1353,7 +1353,7 @@
       </div>
 
       <div class="fund-breakdown-note" id="fundBreakdownNote">
-        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) + <strong>₹0</strong> (Medical Fund Received) = <strong>₹0</strong> Total Pool
+        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) + <strong>₹0</strong> (Sick Leave Fines) = <strong>₹0</strong> Total Pool
       </div>
 
       <div class="table-wrap">
@@ -2615,7 +2615,7 @@
 
     function isMedicalFundRow(label) {
       const normalized = label.toLowerCase().replace(/[^a-z]/g, "");
-      return normalized === "medicalfund" || normalized === "medicalfundreceived" || normalized === "medicalfine" || normalized === "medicalfines" || normalized === "medicalfees";
+      return normalized === "medicalfund" || normalized === "medicalfundreceived" || normalized === "medicalfine" || normalized === "medicalfines" || normalized === "medicalfees" || normalized === "sickleavefines" || normalized === "sickleavefine" || normalized === "medicalleavefines";
     }
 
     function computeRankedPayouts(totalFund) {
@@ -2811,7 +2811,7 @@
       document.getElementById("fundBreakdownNote").innerHTML =
         `Fund Composition: <strong>₹${penaltiesTotal.toLocaleString("en-IN")}</strong> (Fines &amp; Penalties) + ` +
         `<strong>₹${joiningFeesTotal.toLocaleString("en-IN")}</strong> (Joining Fees Received) + ` +
-        `<strong>₹${medicalFundTotal.toLocaleString("en-IN")}</strong> (Medical Fund Received) = ` +
+        `<strong>₹${medicalFundTotal.toLocaleString("en-IN")}</strong> (Sick Leave Fines) = ` +
         `<strong>₹${totalFund.toLocaleString("en-IN")}</strong> Total Pool`;
     }
 
@@ -2824,7 +2824,7 @@
 
       let msg = `*🏆 WARJISH LIVE STANDINGS 🏆*\n`;
       msg += `⏳ *Distribution Countdown:* ${currentCycleInfo.daysLeft} days left (${formatShortDate(currentCycleInfo.cycleEnd)})\n`;
-      msg += `💰 *Total Warjish Fund:* ₹${totalFund.toLocaleString('en-IN')} (Fines: ₹${penaltiesTotal.toLocaleString('en-IN')} + Joining Fees: ₹${joiningFeesTotal.toLocaleString('en-IN')} + Medical Fund: ₹${medicalFundTotal.toLocaleString('en-IN')})\n\n`;
+      msg += `💰 *Total Warjish Fund:* ₹${totalFund.toLocaleString('en-IN')} (Fines: ₹${penaltiesTotal.toLocaleString('en-IN')} + Joining Fees: ₹${joiningFeesTotal.toLocaleString('en-IN')} + Sick Leave Fines: ₹${medicalFundTotal.toLocaleString('en-IN')})\n\n`;
 
       ranked.forEach((m) => {
         const isWinner = m.sharePct > 0;

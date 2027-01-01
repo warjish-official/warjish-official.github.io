@@ -1164,6 +1164,8 @@
         <div id="pinConfirmBlock" style="display:none">
           <label for="memberPinConfirm" class="entry-label">Confirm your new PIN</label>
           <input id="memberPinConfirm" class="entry-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" />
+          <label for="commissionerCodeInput" class="entry-label">Commissioner code (ask Akshat)</label>
+          <input id="commissionerCodeInput" class="entry-select" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="One-time code" />
         </div>
       </div>
       <div class="entry-auth-msg" id="entryAuthMsg"></div>
@@ -1177,7 +1179,7 @@
     <div class="popup-card">
       <div class="popup-icon">✅</div>
       <h3 id="popupTitle">Form Submitted</h3>
-      <p>Your form is successfully submitted and Warjish Commissioners will get in touch with you shortly and get the payment formalities done.</p>
+      <p>Your application has been received and confirmed. Warjish Commissioners will get in touch with you shortly regarding payment formalities.</p>
       <button type="button" class="popup-done-btn" onclick="closeSuccessPopupAndReset()">DONE</button>
     </div>
   </div>
@@ -1226,8 +1228,8 @@
         <span class="meta-value">Dec 7, 2026 (Mon)</span>
       </div>
       <div class="meta-box">
-        <span class="meta-label">Lock-In Expiry</span>
-        <span class="meta-value">Dec 31, 2026</span>
+        <span class="meta-label">Lock-In / Next Revision</span>
+        <span class="meta-value" id="lockInDisplay">Computing…</span>
       </div>
       <div class="meta-box">
         <span class="meta-label">Next Fund Payout</span>
@@ -1320,6 +1322,7 @@
         <div class="checkin-status" id="checkinStatus">
           Check-In is a live camera photo. Check-Out accepts a gallery upload (tracker screenshot) or camera photo. Both are stamped with GPS location &amp; time.
         </div>
+        <button type="button" class="btn-refresh" id="gpsRetryBtn" style="display:none; margin-top:0.6rem;" onclick="retryGeoPhoto()">📍 Retry GPS with same photo</button>
         <img id="checkinPreview" class="checkin-preview" alt="Stamped photo preview" />
       </div>
 
@@ -1328,19 +1331,19 @@
       <div class="fund-summary-bar">
         <div class="fund-item">
           <span>Total Warjish Fund</span>
-          <strong id="totalFundDisplay">₹0</strong>
+          <strong id="totalFundDisplay">—</strong>
         </div>
         <div class="fund-item">
           <span>Joining Fees Received</span>
-          <strong id="joiningFeesDisplay" class="joining">₹0</strong>
+          <strong id="joiningFeesDisplay" class="joining">—</strong>
         </div>
         <div class="fund-item">
           <span>Sick Leave Fines</span>
-          <strong id="medicalFundDisplay" class="joining">₹0</strong>
+          <strong id="medicalFundDisplay" class="joining">—</strong>
         </div>
         <div class="fund-item">
           <span>Full Slot Share (20%)</span>
-          <strong id="perWinnerDisplay">₹0</strong>
+          <strong id="perWinnerDisplay">—</strong>
         </div>
         <div class="fund-item">
           <span>Days to Payout</span>
@@ -1353,7 +1356,11 @@
       </div>
 
       <div class="fund-breakdown-note" id="fundBreakdownNote">
-        Fund Composition: <strong>₹0</strong> (Fines &amp; Penalties) + <strong>₹0</strong> (Joining Fees Received) + <strong>₹0</strong> (Sick Leave Fines) = <strong>₹0</strong> Total Pool
+        Fund Composition: syncing with Committee Sheet…
+      </div>
+
+      <div class="fund-breakdown-note" id="todayBoardLine">
+        Today: syncing Done / Pending status…
       </div>
 
       <div class="table-wrap">
@@ -1437,25 +1444,25 @@
       <div class="clause">
         <strong class="title">3.2 Category A — Warjishers WITH Fitness Trackers:</strong>
         <ul>
-          <li><strong>Telemetry Proof:</strong> Must post a post-workout screenshot of their fitness tracker data in the group.</li>
+          <li><strong>Telemetry Proof:</strong> Must upload a post-workout screenshot of their fitness tracker data on the Warjish application/website under Article 3.6.</li>
           <li><strong>400-Calorie Minimum:</strong> Must burn a minimum of <strong>400 active calories</strong> across the entire workout session (strength training and cardio combined).</li>
-          <li><strong>Check-Out Exemption:</strong> Posting a gym check-out photo is <strong>not mandatory</strong> for Warjishers submitting valid fitness tracker data.</li>
+          <li><strong>Check-Out Exemption:</strong> Uploading a gym check-out photo is <strong>not mandatory</strong> for Warjishers submitting valid fitness tracker data under Article 3.6; the tracker screenshot upload itself serves as the check-out record.</li>
         </ul>
       </div>
       <div class="clause">
         <strong class="title">3.3 Category B — Warjishers WITHOUT Fitness Trackers:</strong>
         <ul>
-          <li><strong>Mandatory Check-Out Photo:</strong> Must post a live <strong>check-out photo</strong> upon leaving the gym, in addition to the mandatory check-in photo.</li>
+          <li><strong>Mandatory Check-Out Photo:</strong> Must upload a live <strong>check-out photo</strong> on the Warjish application/website under Article 3.6 upon leaving the gym, in addition to the mandatory check-in photo.</li>
           <li><strong>Minimum Duration (General &amp; Under-60 kg Rule):</strong> Must complete a minimum workout duration of <strong>1.5 hours (90 minutes)</strong>, verified by the timestamps between check-in and check-out photos. <strong>Exception:</strong> Warjishers weighing <strong>less than 60 kg</strong> without a fitness tracker must complete a minimum workout duration of <strong>60 minutes (1 hour)</strong> instead of 90 minutes.</li>
-          <li><strong>Standard Local Cut-Off &amp; Late-Night Gym Exception:</strong> All cut-off timings operate in the <strong>local standard time of the country where the Warjisher is physically present</strong>. For standard gyms closing at 10:00 PM local time, check-in photos must be posted <strong>on or before 8:30 PM local time</strong> (or <strong>9:00 PM local time</strong> for qualifying under-60 kg members). A Warjisher may check in later (up to <strong>11:59 PM local time</strong>) <strong>only</strong> if he attends a gym that remains open past 10:00 PM / midnight local time, allowing him to complete his full required session before closing.</li>
+          <li><strong>Standard Local Cut-Off &amp; Late-Night Gym Exception:</strong> All cut-off timings operate in the <strong>local standard time of the country where the Warjisher is physically present</strong>. For standard gyms closing at 10:00 PM local time, check-in photos must be uploaded on the Warjish application/website <strong>on or before 8:30 PM local time</strong> (or <strong>9:00 PM local time</strong> for qualifying under-60 kg members). A Warjisher may check in later (up to <strong>11:59 PM local time</strong>) <strong>only</strong> if he attends a gym that remains open past 10:00 PM / midnight local time, allowing him to complete his full required session before closing.</li>
           <li><strong>Midnight Cross-Over Rule:</strong> If a Warjisher checks in on or before <strong>11:59 PM local time</strong> and checks out after 12:00 AM midnight local time upon completing his required session, the workout is credited exclusively to the <strong>calendar day of check-in</strong>, not check-out.</li>
         </ul>
       </div>
       <div class="clause">
-        <strong class="title">3.4 Prohibition on "View Once" Media:</strong> All visual proofs (check-in photos, check-out photos, and tracker screenshots) must be sent as <strong>standard, permanent messages</strong>. Sending any proof using WhatsApp's <strong>"View Once"</strong> feature is strictly prohibited and automatically invalidates the workout.
+        <strong class="title">3.4 Prohibition on "View Once" Media:</strong> All visual proofs shall be uploaded only through the Warjish application/website under Article 3.6. No proof shared on WhatsApp or any other medium — including WhatsApp <strong>"View Once"</strong> media — shall be accepted as valid proof, save under the Offline / Internet Outage Verification in Article 3.5.
       </div>
       <div class="callout">
-        <strong>3.5 Offline / Internet Outage Verification (Conference Call Proof):</strong> In the event a Warjisher is unable to share his check-in photo, check-out photo, or fitness tracker screenshot in the group due to the absence or disruption of internet connectivity, he must initiate a <strong>live conference call</strong> (video calls strongly preferred) with <strong>at least two (2) active Warjishers</strong> as real-time verification proof of his workout.
+        <strong>3.5 Offline / Internet Outage Verification (Conference Call Proof):</strong> In the event a Warjisher is unable to upload his check-in photo, check-out photo, or fitness tracker screenshot on the Warjish application/website due to the absence or disruption of internet connectivity, he must initiate a <strong>live conference call</strong> (video calls strongly preferred) with <strong>at least two (2) active Warjishers</strong> as real-time verification proof of his workout.
       </div>
       <div class="clause">
         <strong class="title">3.6 Check-In &amp; Check-Out Exclusively Through the Warjish Application:</strong>
@@ -1536,10 +1543,10 @@
         <h2>The Warjish Fund &amp; Top-5 Pro-Rata Payout Distribution</h2>
       </div>
       <div class="clause">
-        <strong class="title">7.1 Fund Accumulation:</strong> All unrefunded fines forfeited at the end of each week, together with all new member joining fees received, become permanent property of the <strong>Warjish Fund</strong> held in the group bank account.
+        <strong class="title">7.1 Fund Accumulation:</strong> All unrefunded fines forfeited at the end of each week, all new member joining fees received, and all Sick Leave Fines collected under Article 5.3 become permanent property of the <strong>Warjish Fund</strong> held in the group bank account.
       </div>
       <div class="clause">
-        <strong class="title">7.2 Tiered Pro-Rata Distribution to Top 5 Slots (Boundary Tie Rule):</strong> At the end of every <strong>two (2) months</strong>, 100% of the balance accumulated in the <strong>Warjish Fund</strong> (forfeited penalties plus joining fees) shall be divided into <strong>five (5) equal Top-5 Prize Slots of 20% each</strong> and distributed strictly in ascending order of missed workout days (fewest missed days first):
+        <strong class="title">7.2 Tiered Pro-Rata Distribution to Top 5 Slots (Boundary Tie Rule):</strong> At the end of every <strong>two (2) months</strong>, 100% of the balance accumulated in the <strong>Warjish Fund</strong> (forfeited penalties, joining fees and Sick Leave Fines) shall be divided into <strong>five (5) equal Top-5 Prize Slots of 20% each</strong> and distributed strictly in ascending order of missed workout days (fewest missed days first):
         <ul>
           <li><strong>Outright Top 5 Qualifiers (No Boundary Tie):</strong> Any Warjisher who finishes strictly within the top five (5) positions without tying across the 5th-place cutoff boundary receives a full <strong>20% share</strong> (<code>100% &divide; 5</code>) of the Warjish Fund.</li>
           <li><strong>Boundary Tie Split Rule:</strong> Whenever two or more Warjishers finish with the exact same number of missed workout days across the 5th-place cutoff boundary, every Warjisher ranked strictly ahead of that tied group retains their full <strong>20% slot</strong>, and <strong>all Warjishers tied at the boundary tier share the remaining Top-5 percentage pool equally</strong> (<code>Remaining Percentage &divide; Number of Tied Members</code>).</li>
@@ -1672,16 +1679,16 @@
         <h2>The Hawaldar Designation &amp; Shame Protocol</h2>
       </div>
       <div class="clause">
-        <strong class="title">12.1 Nature of the Designation:</strong> The title of <strong>"Hawaldar"</strong> is formally designated as an official performance-based penalty and mockery badge conferred upon the lowest-performing Warjisher (most missed workout days) of each payout cycle.
+        <strong class="title">12.1 Nature of the Designation:</strong> The title of <strong>"Hawaldar"</strong> is formally designated as an official performance-based penalty and mockery badge conferred upon the lowest-performing Warjisher(s) of each payout cycle. Where two or more Warjishers tie at the bottom on both missed workout days and fines contributed, they shall share the title as joint Hawaldars for that cycle.
       </div>
       <div class="clause">
         <strong class="title">12.2 Current Cycle Vacancy:</strong> Following the honourable relief of the inaugural holder, the post of Hawaldar shall remain <strong>vacant</strong> until the conclusion of the active evaluation cycle on <strong>February 28, 2027</strong>.
       </div>
       <div class="clause">
-        <strong class="title">12.3 Live Provisional Tagging:</strong> Throughout every active cycle, the Warjisher currently holding the <strong>last rank</strong> on the live leaderboard (highest number of missed workout days; ties broken by highest fines contributed, then Sheet order) shall automatically carry the live provisional <strong>"HAWALDAR ALERT"</strong> badge next to his name.
+        <strong class="title">12.3 Live Provisional Tagging:</strong> Throughout every active cycle, the Warjisher(s) currently at the bottom of the live leaderboard (highest number of missed workout days; ties broken by highest fines contributed) shall automatically carry the live provisional <strong>"HAWALDAR ALERT"</strong> badge next to their names. Warjishers tied at the bottom on both counts shall all carry the badge jointly.
       </div>
       <div class="callout">
-        <strong>12.4 Official Conferment &amp; Header Portrait:</strong> At the end of each evaluation cycle (February 28, 2027, and every subsequent 2-month payout milestone), the Warjisher finishing in <strong>last place</strong> shall be officially conferred the title of <strong>Hawaldar</strong> for the entire duration of the following cycle, and his uniformed portrait shall be featured prominently in the website header until dethroned at the next payout date.
+        <strong>12.4 Official Conferment &amp; Header Portrait:</strong> At the end of each evaluation cycle (February 28, 2027, and every subsequent 2-month payout milestone), the Warjisher(s) finishing in <strong>last place</strong> shall be officially conferred the title of <strong>Hawaldar</strong> (jointly, where tied under Article 12.1) for the entire duration of the following cycle, and their uniformed portrait(s) shall be featured prominently in the website header until dethroned at the next payout date.
       </div>
     </article>
 
@@ -1786,6 +1793,39 @@
     // Your live Google Apps Script Web App URL
     const VISITOR_LOGGER_URL = "https://script.google.com/macros/s/AKfycbzt-Of0uEhJ9CFUjwOMuTsOmSEmLAIWZ4efqOz22FrDkxVDyMbZpxl32qCCc-qwo-k/exec";
 
+    // Fetch with timeout so a hanging Sheet/Apps Script never leaves the
+    // page stuck on "Syncing…" forever.
+    function fetchWithTimeout(url, options, timeoutMs) {
+      const controller = ("AbortController" in window) ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 15000) : null;
+      const opts = Object.assign({}, options || {});
+      if (controller) opts.signal = controller.signal;
+      return fetch(url, opts).finally(() => { if (timer) clearTimeout(timer); });
+    }
+
+    // Article 9.4: lock-in ran to 31 Dec 2026, then rolls forward in
+    // 15-day revision steps (15 Jan 2027, 30 Jan 2027, …) until the
+    // Committee amends the Constitution.
+    function computeNextRevisionDate(todayUtcMs) {
+      const DAY = 24 * 60 * 60 * 1000;
+      let revision = Date.UTC(2026, 11, 31);
+      if (todayUtcMs <= revision) return new Date(revision);
+      revision += 15 * DAY;
+      while (revision < todayUtcMs) revision += 15 * DAY;
+      return new Date(revision);
+    }
+
+    function updateLockInDisplay() {
+      const el = document.getElementById("lockInDisplay");
+      if (!el) return;
+      const ist = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const [y, m, d] = ist.split("-").map(Number);
+      const next = computeNextRevisionDate(Date.UTC(y, m - 1, d));
+      el.textContent = next.toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric", timeZone: "UTC"
+      });
+    }
+
     // Header Gallery Photos (Uncropped)
     const HERO_IMAGES = [
       {
@@ -1849,7 +1889,7 @@
         // site now reads the published tab directly. Paste the reel link in
         // cell A1 of the "Official Meme" tab; an optional caption goes in B1.)
         const memeCsvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?gid=1450186895&single=true&output=csv";
-        const res = await fetch(`${memeCsvUrl}&t=${Date.now()}`);
+        const res = await fetchWithTimeout(`${memeCsvUrl}&t=${Date.now()}`, null, 15000);
         if (!res.ok) throw new Error("Failed to load meme");
         const csvText = await res.text();
         const urlMatch = csvText.match(/https?:\/\/[^\s",]+instagram\.com\/(?:reel|p|tv)\/[A-Za-z0-9_-]+[^\s",]*/i);
@@ -1967,11 +2007,38 @@
     }
 
     function authRequest(payload) {
-      return fetch(AUTH_URL, {
+      return fetchWithTimeout(AUTH_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
-      }).then(r => r.json());
+      }, 15000).then(r => r.json());
+    }
+
+    // Confirmed upload: readable simple request to the logger backend.
+    // Success only on explicit ok/status in the JSON body (Apps Script
+    // always returns HTTP 200, so the body is the confirmation).
+    async function postConfirmed(payload, timeoutMs) {
+      const res = await fetchWithTimeout(VISITOR_LOGGER_URL, {
+        method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }, timeoutMs || 60000);
+      let body = null;
+      try { body = await res.json(); } catch (e) { body = null; }
+      if (!body || !(body.status === "ok" || body.ok === true)) {
+        const errMsg = (body && (body.error || body.message)) || "Server did not confirm the submission.";
+        throw new Error(errMsg);
+      }
+      return body;
+    }
+
+    function makeIdempotencyKey(member, type) {
+      const uuid = (window.crypto && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      return member + "|" + type + "|" + getTodayISTKey() + "|" + uuid;
     }
 
     function onIdentityChange() {
@@ -1984,6 +2051,7 @@
       document.getElementById("pinConfirmBlock").style.display = "none";
       document.getElementById("memberPinInput").value = "";
       document.getElementById("memberPinConfirm").value = "";
+      document.getElementById("commissionerCodeInput").value = "";
       if (chosen === "Guest") {
         pinBlock.style.display = "none";
         msg.textContent = "Non-members can browse, but Check-In / Check-Out stay locked.";
@@ -2009,10 +2077,25 @@
       updateCheckoutButtonState();
     }
 
+    // Anthem preference (Akshat, 1 Jan 2027): plays on first entry on a
+    // device; afterwards the member's explicit Play/Pause choice is
+    // remembered. Pausing for the meme does not change the preference.
+    function getAnthemPref() {
+      try { return localStorage.getItem("warjish_anthem_pref") || ""; } catch (e) { return ""; }
+    }
+    function setAnthemPref(value) {
+      try { localStorage.setItem("warjish_anthem_pref", value); } catch (e) {}
+    }
+
     function finishEntry(identityForLog) {
       sendVisitorLog(identityForLog);
       updateCheckoutButtonState();
       entryGate.classList.add("hidden");
+      if (getAnthemPref() === "off") {
+        manuallyPaused = true;
+        syncPlayerUI();
+        return;
+      }
       manuallyPaused = false;
       audioEl.play().then(syncPlayerUI).catch(err => {
         console.error("Playback error:", err);
@@ -2081,16 +2164,36 @@
       return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
     }
 
+    // Done Today comes from the published Sheet CSV (4th column), so
+    // check-out unlocks on any device — not only the one that checked in.
+    // The on-device record stays as an immediate fallback before the
+    // Sheet sync catches up.
+    function hasCheckedInToday(member) {
+      if (!member) return false;
+      let localDate = "";
+      try { localDate = localStorage.getItem("warjish_checked_in_date_" + member) || ""; } catch (e) {}
+      if (localDate === getTodayISTKey()) return true;
+      const row = (typeof members !== "undefined" ? members : []).find(m => m.name === member);
+      return !!(row && row.doneToday);
+    }
+
+    function renderTodayBoard() {
+      const el = document.getElementById("todayBoardLine");
+      if (!el || typeof members === "undefined") return;
+      const done = members.filter(m => m.doneToday).map(m => m.name);
+      const pending = members.filter(m => !m.doneToday).map(m => m.name);
+      el.textContent =
+        "Today — ✅ Done (" + done.length + "/" + members.length + "): " +
+        (done.length ? done.join(", ") : "none yet") +
+        "  ·  ⏳ Pending: " + (pending.length ? pending.join(", ") : "none — All Done!");
+    }
+
     function updateCheckoutButtonState() {
       const checkoutBtn = document.getElementById("checkoutBtn");
       const hintEl = document.getElementById("checkoutHint");
       if (!checkoutBtn || !hintEl) return;
 
       const member = getAuthMember();
-      let checkedInDate = "";
-      try {
-        checkedInDate = localStorage.getItem("warjish_checked_in_date_" + member) || "";
-      } catch (e) {}
 
       const checkinBtn = document.getElementById("checkinBtn");
       const loginLine = document.getElementById("loginStateLine");
@@ -2104,8 +2207,7 @@
           : "🔒 Login with your member PIN to unlock Check-In / Check-Out.";
       }
 
-      const hasCheckedInToday = member && checkedInDate === getTodayISTKey();
-      if (hasCheckedInToday) {
+      if (hasCheckedInToday(member)) {
         checkoutBtn.disabled = false;
         checkoutBtn.textContent = "📸 Check-Out Photo / Tracker Details";
         hintEl.textContent = "✅ Check-In punched today! Upload your check-out photo or fitness tracker screenshot from the gallery.";
@@ -2130,9 +2232,7 @@
       }
 
       if (mode === "checkout") {
-        let checkedInDate = "";
-        try { checkedInDate = localStorage.getItem("warjish_checked_in_date_" + member) || ""; } catch (e) {}
-        if (checkedInDate !== getTodayISTKey()) {
+        if (!hasCheckedInToday(member)) {
           alert("Please punch today's Check-In photo first.");
           updateCheckoutButtonState();
           return;
@@ -2169,8 +2269,14 @@
           }
         },
         () => {
-          pendingPhotoFile = null;
-          statusEl.textContent = "⚠️ Please allow Location access in your browser/phone settings and try again.";
+          // Keep the photo: member can retry GPS without retaking it.
+          if (pendingPhotoFile) {
+            statusEl.textContent = "⚠️ GPS could not lock. Your photo is saved — allow Location access, then tap Retry GPS.";
+            const retryBtn = document.getElementById("gpsRetryBtn");
+            if (retryBtn) retryBtn.style.display = "inline-block";
+          } else {
+            statusEl.textContent = "⚠️ Please allow Location access in your browser/phone settings and try again.";
+          }
         },
         { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
       );
@@ -2191,6 +2297,37 @@
       processGeoPhoto(file, event.target);
     }
 
+    function retryGeoPhoto() {
+      const statusEl = document.getElementById("checkinStatus");
+      const retryBtn = document.getElementById("gpsRetryBtn");
+      if (!pendingPhotoFile) {
+        if (retryBtn) retryBtn.style.display = "none";
+        return;
+      }
+      if (!navigator.geolocation) {
+        statusEl.textContent = "⚠️ GPS is not supported on this browser.";
+        return;
+      }
+      statusEl.textContent = "📍 Retrying GPS lock with your saved photo...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          pendingGeoCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy
+          };
+          if (retryBtn) retryBtn.style.display = "none";
+          const f = pendingPhotoFile, inp = pendingPhotoInput;
+          pendingPhotoFile = null;
+          processGeoPhoto(f, inp);
+        },
+        () => {
+          statusEl.textContent = "⚠️ GPS still could not lock. Photo kept — check Location permission and tap Retry GPS again.";
+        },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+      );
+    }
+
     function processGeoPhoto(file, inputEl) {
 
       const mode = pendingPhotoMode;
@@ -2202,13 +2339,37 @@
 
       const member = getAuthMember() || "Member";
 
-      statusEl.textContent = `⏳ Stamping photo & submitting ${isCheckout ? "Check-Out" : "Check-In"}...`;
+      if (!pendingGeoCoords) {
+        pendingPhotoFile = file;
+        pendingPhotoInput = inputEl;
+        statusEl.textContent = "⚠️ GPS has not locked yet. Your photo is saved — tap Retry GPS.";
+        const retryBtn = document.getElementById("gpsRetryBtn");
+        if (retryBtn) retryBtn.style.display = "inline-block";
+        return;
+      }
+
+      const gpsWarn = pendingGeoCoords.accuracy > 100
+        ? ` ⚠️ GPS accuracy ±${Math.round(pendingGeoCoords.accuracy)}m is weak — recorded as-is for Committee review.`
+        : "";
+
+      statusEl.textContent = `⏳ Stamping photo & submitting ${isCheckout ? "Check-Out" : "Check-In"}...${gpsWarn}`;
       checkinBtn.disabled = true;
       checkoutBtn.disabled = true;
 
       const reader = new FileReader();
+      reader.onerror = function () {
+        statusEl.textContent = "⚠️ Could not read that photo file. Please try again, or use a screenshot/JPEG instead.";
+        updateCheckoutButtonState();
+        if (inputEl) inputEl.value = "";
+      };
       reader.onload = function (e) {
         const img = new Image();
+        img.onerror = function () {
+          // Common on iPhone HEIC photos some browsers cannot decode.
+          statusEl.textContent = "⚠️ This photo format could not be opened (HEIC photos sometimes fail). Please take a fresh camera photo or upload a screenshot/JPEG.";
+          updateCheckoutButtonState();
+          if (inputEl) inputEl.value = "";
+        };
         img.onload = function () {
           const maxWidth = 960;
           const scale = Math.min(1, maxWidth / img.width);
@@ -2250,29 +2411,32 @@
           previewEl.src = stampedDataUrl;
           previewEl.style.display = "inline-block";
 
-          fetch(VISITOR_LOGGER_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              type: mode,
-              member: member,
-              lat: pendingGeoCoords.lat,
-              lng: pendingGeoCoords.lng,
-              accuracy: pendingGeoCoords.accuracy,
-              photoBase64: stampedDataUrl
-            })
-          })
-          .then(() => {
+          const authToken = (function () { try { return localStorage.getItem("warjish_auth_token") || ""; } catch (err) { return ""; } })();
+          postConfirmed({
+            type: mode,
+            member: member,
+            authToken: authToken,
+            token: authToken,
+            idempotencyKey: makeIdempotencyKey(member, mode),
+            lat: pendingGeoCoords.lat,
+            lng: pendingGeoCoords.lng,
+            accuracy: pendingGeoCoords.accuracy,
+            photoBase64: stampedDataUrl
+          }, 60000)
+          .then((body) => {
+            const receiptTime = body.serverTime || body.receipt || body.timestamp || "";
+            const receipt = receiptTime ? ` Server time: ${receiptTime}.` : "";
             if (!isCheckout) {
               try { localStorage.setItem("warjish_checked_in_date_" + member, getTodayISTKey()); } catch (err) {}
-              statusEl.innerHTML = `✅ <strong>Check-In logged!</strong> Done Today updated &amp; Check-Out unlocked.`;
+              const row = members.find(m => m.name === member);
+              if (row) { row.doneToday = true; renderTodayBoard(); }
+              statusEl.innerHTML = `✅ <strong>Check-In confirmed!</strong> Done Today updated &amp; Check-Out unlocked.${receipt}${gpsWarn}`;
             } else {
-              statusEl.innerHTML = `✅ <strong>Check-Out / Tracker Details logged!</strong> Photo saved to Drive &amp; GPS recorded.`;
+              statusEl.innerHTML = `✅ <strong>Check-Out / Tracker Details confirmed!</strong> Photo saved &amp; GPS recorded.${receipt}${gpsWarn}`;
             }
           })
-          .catch(() => {
-            statusEl.textContent = "⚠️ Upload failed. Please check internet and try again.";
+          .catch((err) => {
+            statusEl.textContent = "⚠️ " + (err && err.message ? err.message : "Upload failed. Please check internet and try again.") + " Your punch was NOT recorded — please try again.";
           })
           .finally(() => {
             checkinBtn.disabled = false;
@@ -2286,18 +2450,6 @@
     }
 
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQf8Ea63MIULuParVVm6Lc6b5PvzNfG0DlomMz8l2ynjiPiD4FzKq39DcAXezxREbuhBafjBNuaoZMb/pub?output=csv";
-
-    const CYCLE_1_SNAPSHOT = {
-      "Jayant": { misses: 1, fund: 500 },
-      "Vaibhav": { misses: 0, fund: 0 },
-      "Akshat": { misses: 1, fund: 500 },
-      "Ayush": { misses: 0, fund: 0 },
-      "Saurabh": { misses: 0, fund: 0 },
-      "Jatan": { misses: 1, fund: 500 },
-      "Atal": { misses: 1, fund: 200 },
-      "Raj": { misses: 2, fund: 400 },
-      "Harshit": { misses: 0, fund: 0 }
-    };
 
     // Official Synced Lyrics for "The Rule of Warjish"
     const ANTHEM_LYRICS = [
@@ -2410,7 +2562,6 @@
         playPauseBtn.textContent = "Pause";
         statusText.textContent = "🔊 The Rule of Warjish";
         lyricsOverlay.classList.add("active");
-        entryGate.classList.add("hidden");
         updateSyncedLyricLine();
       } else {
         playPauseBtn.textContent = "Play";
@@ -2460,7 +2611,12 @@
             msg.textContent = "PINs do not match. Try again.";
             return;
           }
-          const res = await authRequest({ action: "setPin", name: chosen, pin: pin });
+          const commissionerCode = document.getElementById("commissionerCodeInput").value.trim();
+          if (!commissionerCode) {
+            msg.textContent = "Please enter the commissioner code (ask Akshat).";
+            return;
+          }
+          const res = await authRequest({ action: "setPin", name: chosen, pin: pin, commissionerCode: commissionerCode });
           if (!res.ok) { msg.textContent = res.error || "Could not set PIN."; return; }
           saveAuth(res);
           finishEntry(chosen);
@@ -2478,9 +2634,10 @@
           document.getElementById("pinLabel").textContent = "Set your 4-digit PIN (first login)";
           document.getElementById("pinConfirmBlock").style.display = "block";
           document.getElementById("memberPinInput").value = "";
-          msg.textContent = "Welcome, " + chosen + "! Set your PIN — you will use it on every device.";
+          msg.textContent = "Welcome, " + chosen + "! Set your PIN and enter the commissioner code (ask Akshat).";
           return;
         }
+        // Server error text (including any PIN lockout message) is shown as-is.
         msg.textContent = res.error || "Login failed.";
       } catch (e) {
         msg.textContent = "Could not reach the login server. Check internet and try again.";
@@ -2499,34 +2656,22 @@
       pinSetMode = false;
     }
 
-    function trySilentAutoplay() {
-      if (manuallyPaused || !audioEl.paused) return;
-      const playPromise = audioEl.play();
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          syncPlayerUI();
-        }).catch(() => {
-          syncPlayerUI();
-        });
-      }
-    }
-
     function togglePlayPause() {
       if (audioEl.paused || audioEl.ended) {
         if (audioEl.ended) audioEl.currentTime = 0;
         manuallyPaused = false;
+        setAnthemPref("on");
         audioEl.play().then(syncPlayerUI).catch(err => {
           statusText.textContent = "⚠️ Audio unavailable";
           console.error(err);
         });
       } else {
         manuallyPaused = true;
+        setAnthemPref("off");
         audioEl.pause();
         syncPlayerUI();
       }
     }
-
-    window.addEventListener("load", trySilentAutoplay);
 
     // --- Cycle & Leaderboard Logic ---
     function getISTTodayMidnight() {
@@ -2652,7 +2797,9 @@
       return sorted.map((m, idx) => {
         const shareInfo = sharesPct[idx] || { pct: 0, isTiedSplit: false };
         const payoutAmount = Math.round((totalFund * shareInfo.pct) / 100);
-        const isHawaldar = anyMissesExist && idx === lastIndex && m.misses > 0;
+        const bottom = sorted[lastIndex];
+        const isHawaldar = anyMissesExist && m.misses > 0 &&
+          m.misses === bottom.misses && m.fundBalance === bottom.fundBalance;
         return {
           ...m,
           rank: idx + 1,
@@ -2675,7 +2822,7 @@
 
       try {
         const fetchUrl = `${SHEET_CSV_URL}&t=${Date.now()}`;
-        const res = await fetch(fetchUrl);
+        const res = await fetchWithTimeout(fetchUrl, null, 15000);
         if (!res.ok) throw new Error("Network response was not ok");
         const csvText = await res.text();
         const lines = csvText.trim().split(/\r?\n/).slice(1);
@@ -2705,24 +2852,14 @@
             id: i + 1,
             name: name,
             misses: parseInt((cols[1] || "0").replace(/,/g, "")) || 0,
-            fundBalance: amount
+            fundBalance: amount,
+            doneToday: /^(true|yes|done|✓|✔)$/i.test((cols[3] || "").trim())
           });
         });
 
-        let autoResetApplied = false;
-        if (currentCycleInfo.cycleNumber > 1 && rawMembers.length > 0) {
-          const matchesCycle1Snapshot = rawMembers.every(m => {
-            const snap = CYCLE_1_SNAPSHOT[m.name];
-            return snap && snap.misses === m.misses && snap.fund === m.fundBalance;
-          });
-
-          if (matchesCycle1Snapshot) {
-            rawMembers = rawMembers.map(m => ({ ...m, misses: 0, fundBalance: 0 }));
-            sheetJoiningFees = 0;
-            sheetMedicalFund = 0;
-            autoResetApplied = true;
-          }
-        }
+        // No frontend auto-reset: the website must never silently zero
+        // real Sheet numbers. Cycle reset is a Committee Sheet/server
+        // action (see CHANGELOG); standings always show the Sheet as-is.
 
         members = rawMembers;
         joiningFeesTotal = sheetJoiningFees;
@@ -2738,19 +2875,26 @@
           return;
         }
 
-        if (autoResetApplied) {
+        if (currentCycleInfo.cycleNumber > 1) {
           noticeBanner.style.display = "block";
-          noticeBanner.innerHTML = `✅ <strong>Cycle ${currentCycleInfo.cycleNumber} Active:</strong> Previous cycle funds were distributed and the Warjish Fund has reset to <strong>₹0</strong>.`;
+          noticeBanner.innerHTML = `ℹ️ <strong>Cycle ${currentCycleInfo.cycleNumber} is active.</strong> Standings below reflect the Committee Sheet exactly as maintained for this cycle.`;
         } else {
           noticeBanner.style.display = "none";
         }
 
-        badge.textContent = `🔒 Live (${members.length} Warjishers)`;
+        const syncedAt = new Date().toLocaleTimeString("en-IN", {
+          hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata"
+        });
+        badge.textContent = `🔒 Live (${members.length} Warjishers) · synced ${syncedAt}`;
         renderLeaderboard();
       } catch (err) {
         console.error("Failed to fetch Google Sheet CSV:", err);
-        populateMemberDropdown([]);
-        badge.textContent = "⚠️ Sync Error";
+        // Never wipe a saved member from the dropdown on a sync failure.
+        const savedMember = getAuthMember();
+        if (savedMember) populateMemberDropdown([{ name: savedMember }]);
+        badge.textContent = err && err.name === "AbortError"
+          ? "⚠️ Sync timed out — tap Refresh"
+          : "⚠️ Sync Error — tap Refresh";
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--accent); padding: 1.5rem;">Failed to load data from the Committee Google Sheet. Check internet or sheet publish settings.</td></tr>`;
       }
     }
@@ -2813,6 +2957,8 @@
         `<strong>₹${joiningFeesTotal.toLocaleString("en-IN")}</strong> (Joining Fees Received) + ` +
         `<strong>₹${medicalFundTotal.toLocaleString("en-IN")}</strong> (Sick Leave Fines) = ` +
         `<strong>₹${totalFund.toLocaleString("en-IN")}</strong> Total Pool`;
+
+      renderTodayBoard();
     }
 
     function shareStandingsToWhatsApp() {
@@ -2896,20 +3042,16 @@
         agreedAll: document.getElementById("chkRules").checked && document.getElementById("chkConduct").checked
       };
 
-      fetch(VISITOR_LOGGER_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      })
+      postConfirmed(payload, 30000)
       .then(() => {
         document.getElementById("successPopup").classList.add("active");
         newCaptcha();
       })
-      .catch(() => {
+      .catch((err) => {
         statusEl.className = "form-status error";
         statusEl.style.display = "block";
-        statusEl.textContent = "⚠️ Could not submit right now. Please check your connection and try again.";
+        statusEl.textContent = "⚠️ " + (err && err.message ? err.message : "Could not submit right now. Please check your connection and try again.");
+        newCaptcha();
       })
       .finally(() => {
         btn.disabled = false;
@@ -2917,6 +3059,7 @@
       });
     }
 
+    updateLockInDisplay();
     initTracker();
     loadOfficialMeme();
 

@@ -381,9 +381,9 @@ if (typeof document !== "undefined") {
             ? `<span class="pill top">${m.isTiedSplit ? "TIED" : "TOP 5"} ${formatPct(m.sharePct)}</span>` : "");
       return `<div class="row"><span class="rank">${m.rank}</span>` +
         `<span class="name">${esc(m.name)} ${tag}` +
-        `<div class="sub">${m.misses} missed ${m.misses === 1 ? "day" : "days"} · fines paid ${inr(m.fundBalance)}</div></span>` +
-        `<span class="num"><strong style="color:${m.sharePct > 0 ? "var(--green)" : "var(--muted)"}">${inr(m.payoutAmount)}</strong>` +
-        `<div class="sub">est. payout</div></span></div>`;
+        `<div class="sub">est. payout <strong style="color:${m.sharePct > 0 ? "var(--green)" : "var(--muted)"}">${inr(m.payoutAmount)}</strong> · fines paid ${inr(m.fundBalance)}</div></span>` +
+        `<span class="num"><strong>${m.misses}</strong>` +
+        `<div class="sub">missed ${m.misses === 1 ? "day" : "days"}</div></span></div>`;
     }).join("");
     $("residueLine").textContent = residue > 0
       ? `Rounding residue ${inr(residue)} carries forward to the next cycle fund (shares rounded down to the nearest rupee).`

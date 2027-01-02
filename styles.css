@@ -96,3 +96,15 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
 .short-sec li{margin:6px 0}
 .short-note{margin-top:16px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;
   background:var(--card2);color:var(--muted);font-size:14px;line-height:1.45}
+
+/* Login card: shrinks to a Namaste bar after login, expands on logout */
+.login-card{transition:padding .35s ease}
+.login-bar{display:flex;align-items:center;gap:12px;min-height:44px}
+.login-bar .greet{flex:1;min-width:0}
+.btn-logout{flex:none;min-height:44px;min-width:88px;padding:10px 16px;border-radius:12px;
+  border:1px solid var(--gold);background:#3a2a08;color:#ffd98a;font-size:15px;
+  font-weight:800;cursor:pointer}
+.login-form{max-height:720px;opacity:1;overflow:hidden;
+  transition:max-height .4s ease,opacity .3s ease,margin .4s ease}
+.login-card.shrunk{padding:12px 16px}
+.login-card.shrunk .login-form{max-height:0;opacity:0;pointer-events:none}

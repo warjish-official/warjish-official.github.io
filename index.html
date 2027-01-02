@@ -25,8 +25,12 @@
 <main>
 <!-- ============ TODAY ============ -->
 <section class="view active" id="view-today" aria-label="Today">
-  <div class="card">
-    <div class="greet" id="greeting">Namaste, Warjisher 💪</div>
+  <div class="card login-card" id="loginCard">
+    <div class="login-bar" id="loginBar">
+      <div class="greet" id="greeting">Namaste, Warjisher 💪</div>
+      <button class="btn-logout" id="logoutBtn" type="button" hidden>Log out</button>
+    </div>
+    <div class="login-form" id="loginForm">
     <div class="muted" id="loginState">Guest mode — standings sabke liye public hain. Punch ke liye login karo.</div>
     <label for="memberSelect">Who are you?</label>
     <select id="memberSelect"><option value="">Loading members…</option></select>
@@ -46,7 +50,7 @@
     <div class="auth-msg" id="entryAuthMsg" role="status" aria-live="polite"></div>
     <button class="btn btn-small" id="loginBtn" type="button">Login</button>
     <button class="btn btn-ghost" id="setPinToggleBtn" type="button" hidden>First login? Set your PIN</button>
-    <button class="btn btn-ghost" id="switchMemberBtn" type="button" hidden>Not you? Switch member / Log out</button>
+    </div>
   </div>
 
   <div class="card">

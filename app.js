@@ -557,8 +557,21 @@ if (typeof document !== "undefined") {
   });
 
   /* ---------- login UI ---------- */
+  /* Login card shrink/expand: logged in = compact "Namaste, <name>"
+     bar with Log out; guest/logged-out = full login dialog expanded. */
+  function syncLoginCard() {
+    const auth = getAuthMember();
+    $("loginCard").classList.toggle("shrunk", !!auth);
+    $("logoutBtn").hidden = !auth;
+    $("loginForm").inert = !!auth;
+    $("loginForm").setAttribute("aria-hidden", auth ? "true" : "false");
+    $("greeting").textContent = auth
+      ? "🙏 Namaste, " + auth
+      : "Namaste, Warjisher 💪";
+  }
   function onIdentityChange() {
     const chosen = $("memberSelect").value, auth = getAuthMember();
+    syncLoginCard();
     $("memberPinInput").value = ""; $("memberPinConfirm").value = "";
     $("commissionerCodeInput").value = "";
     if (!pinSetMode) $("pinConfirmBlock").hidden = true;
@@ -572,7 +585,6 @@ if (typeof document !== "undefined") {
       $("loginBtn").textContent = "Enter";
       $("setPinToggleBtn").hidden = true;
       $("loginState").textContent = "✅ Logged in as " + chosen + (PREVIEW_MODE ? " (PREVIEW)" : " on this device") + ".";
-      $("greeting").textContent = "Namaste, " + chosen + " 💪";
     } else {
       $("pinBlock").hidden = false;
       $("pinLabel").textContent = pinSetMode
@@ -584,7 +596,6 @@ if (typeof document !== "undefined") {
         ? "Welcome, " + chosen + "! PIN set karo aur commissioner code daalo (Akshat se poochho)."
         : "First time? PIN daalo — set karna hoga to commissioner code maanga jayega.";
     }
-    $("switchMemberBtn").hidden = !auth;
     updatePunchButtons();
   }
   $("memberSelect").addEventListener("change", () => { pinSetMode = false; onIdentityChange(); });
@@ -592,9 +603,12 @@ if (typeof document !== "undefined") {
     pinSetMode = true; $("pinConfirmBlock").hidden = false; onIdentityChange();
     $("pinConfirmBlock").hidden = false;
   });
-  $("switchMemberBtn").addEventListener("click", () => {
-    clearAuth(); $("greeting").textContent = "Namaste, Warjisher 💪";
-    $("entryAuthMsg").textContent = ""; onIdentityChange();
+  $("logoutBtn").addEventListener("click", () => {
+    clearAuth(); pinSetMode = false;
+    $("memberPinInput").value = ""; $("memberPinConfirm").value = "";
+    $("commissionerCodeInput").value = "";
+    $("entryAuthMsg").textContent = "";
+    onIdentityChange(); // expands the full login dialog back
   });
 
   $("loginBtn").addEventListener("click", async () => {

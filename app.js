@@ -554,10 +554,67 @@ if (typeof document !== "undefined") {
      produced no visible change near the search box and it looked
      broken. Now matching clauses only are shown, expanded, directly
      under the search bar, with a clear count / no-results state. */
+
+  /* Acrobat-style search highlighting: every occurrence of the term
+     in matching clauses (and article titles) is wrapped in
+     <mark class="search-hit"> so it stays highlighted while
+     scrolling. Only text nodes are touched — existing clause HTML
+     (<strong>, lists, links) is never rewritten as markup, so tags
+     and attributes cannot be corrupted. Highlights are unwrapped
+     before each new search and when the search is cleared. */
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  function clearSearchHighlights(root) {
+    if (!root) return;
+    root.querySelectorAll("mark.search-hit").forEach((m) => {
+      m.replaceWith(document.createTextNode(m.textContent));
+    });
+    root.normalize();
+  }
+  function highlightSearchTerm(root, q) {
+    if (!root || !q) return 0;
+    const re = new RegExp(escapeRegExp(q), "gi");
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.toLowerCase().includes(q)) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        const parent = node.parentElement;
+        if (!parent || parent.closest("mark.search-hit, script, style")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let count = 0;
+    nodes.forEach((node) => {
+      const text = node.nodeValue;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      re.lastIndex = 0;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const mark = document.createElement("mark");
+        mark.className = "search-hit";
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        count++;
+        last = m.index + m[0].length;
+        if (m[0].length === 0) re.lastIndex++;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.replaceWith(frag);
+    });
+    return count;
+  }
   function applyConstitutionSearch() {
     const input = $("artSearch"), note = $("searchNote"), none = $("searchNoResults");
     if (!input) return;
     const q = input.value.trim().toLowerCase();
+    clearSearchHighlights($("articles"));
     const arts = document.querySelectorAll("#articles .art");
     if (!arts.length) {
       if (note) note.textContent = q ? "Constitution load ho raha hai…" : "";
@@ -590,10 +647,22 @@ if (typeof document !== "undefined") {
         }
       }
     });
+    let hitCount = 0;
+    if (q) {
+      arts.forEach((a) => {
+        if (a.style.display === "none") return;
+        const head = a.querySelector(".art-head");
+        if (head) hitCount += highlightSearchTerm(head, q);
+        a.querySelectorAll(".clause").forEach((c) => {
+          if (c.style.display !== "none") hitCount += highlightSearchTerm(c, q);
+        });
+      });
+    }
     if (note) {
       note.textContent = !q ? ""
         : shownArts
-          ? shownArts + " article(s) mein " + shownClauses + " matching clause(s) mile — neeche dekho"
+          ? shownArts + " article(s) mein " + shownClauses + " matching clause(s), " +
+            hitCount + " jagah highlighted — scroll karke dekho"
           : "Koi article nahi mila";
     }
     if (none) none.hidden = !(q && shownArts === 0);

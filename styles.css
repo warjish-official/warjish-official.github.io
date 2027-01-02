@@ -112,3 +112,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
   transition:max-height .4s ease,opacity .3s ease,margin .4s ease}
 .login-card.shrunk{padding:12px 16px}
 .login-card.shrunk .login-form{max-height:0;opacity:0;pointer-events:none}
+
+/* Constitution search: sticky bar + Acrobat-style highlights */
+.search-card{position:sticky;top:8px;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.search-card h2{margin-bottom:2px}
+#artSearch{margin-bottom:2px}
+#searchNote{min-height:20px}
+.art,.art-body .clause{scroll-margin-top:170px}
+mark.search-hit{background:#ffd60a;color:#111;border-radius:3px;padding:0 2px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone}

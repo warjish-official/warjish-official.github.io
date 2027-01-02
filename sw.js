@@ -17,7 +17,7 @@
  */
 'use strict';
 
-var WARJISH_SW_VERSION = 'v4';
+var WARJISH_SW_VERSION = 'v5';
 var SHELL_CACHE = 'warjish-shell-' + WARJISH_SW_VERSION;
 var DATA_CACHE = 'warjish-data-' + WARJISH_SW_VERSION;
 
@@ -28,7 +28,10 @@ var APP_SHELL = [
   'app.js',
   'constitution.json',
   'manifest.json',
-  'icon.svg'
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (event) {

@@ -17,7 +17,7 @@
  */
 'use strict';
 
-var WARJISH_SW_VERSION = 'v8';
+var WARJISH_SW_VERSION = 'v9';
 var SHELL_CACHE = 'warjish-shell-' + WARJISH_SW_VERSION;
 var DATA_CACHE = 'warjish-data-' + WARJISH_SW_VERSION;
 

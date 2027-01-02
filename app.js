@@ -733,6 +733,7 @@ if (typeof document !== "undefined") {
     const member = getAuthMember();
     const inBtn = $("checkinBtn"), outBtn = $("checkoutBtn");
     if (!member) {
+      $("checkoutChoice").hidden = true;
       inBtn.disabled = true; outBtn.disabled = true;
       inBtn.textContent = "🔒 Check-In"; outBtn.textContent = "🔒 Check-Out";
       $("punchHint").textContent = "Login karo — punch sirf members ke liye hai, baaki sab public hai.";
@@ -741,6 +742,7 @@ if (typeof document !== "undefined") {
     inBtn.disabled = false;
     inBtn.textContent = "📸 Check-In" + (PREVIEW_MODE ? " (Preview)" : "");
     const unlocked = hasCheckedInToday(member);
+    if (!unlocked) $("checkoutChoice").hidden = true;
     outBtn.disabled = !unlocked;
     outBtn.textContent = (unlocked ? "🏁 Check-Out" : "🔒 Check-Out") + (PREVIEW_MODE ? " (Preview)" : "");
     $("punchHint").textContent = unlocked
@@ -855,7 +857,7 @@ if (typeof document !== "undefined") {
   let pendingMode = "checkin", pendingCoords = null, pendingFile = null, pendingInput = null;
   let gpsFailed = false; // GPS request already failed/timed out for this punch
 
-  function startPunch(mode) {
+  function startPunch(mode, source) {
     const member = getAuthMember();
     if (!member) { $("punchStatus").textContent = "🔒 Pehle PIN login karo."; return; }
     if (mode === "checkout" && !hasCheckedInToday(member)) {
@@ -881,7 +883,9 @@ if (typeof document !== "undefined") {
     $("gpsRetryBtn").hidden = true;
     $("receipt").hidden = true;
     $("punchStatus").textContent = mode === "checkout"
-      ? "📍 Locking GPS... choose your check-out photo / tracker screenshot."
+      ? (source === "live"
+          ? "📍 Locking GPS... opening camera for live check-out photo."
+          : "📍 Locking GPS... choose your check-out photo / tracker screenshot from album.")
       : "📍 Locking GPS... opening camera.";
     /* GPS in parallel; file input clicked immediately inside the tap
        handler — iOS Safari blocks input.click() after an async callback. */
@@ -905,10 +909,18 @@ if (typeof document !== "undefined") {
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }
     );
-    $(mode === "checkout" ? "checkoutGalleryInput" : "liveCameraInput").click();
+    $((mode === "checkout" && source !== "live") ? "checkoutGalleryInput" : "liveCameraInput").click();
   }
-  $("checkinBtn").addEventListener("click", () => startPunch("checkin"));
-  $("checkoutBtn").addEventListener("click", () => startPunch("checkout"));
+  $("checkinBtn").addEventListener("click", () => { $("checkoutChoice").hidden = true; startPunch("checkin", "live"); });
+  /* Check-Out first asks: live camera photo or album/screenshot.
+     Both feed the same punch flow; only the file input differs. */
+  $("checkoutBtn").addEventListener("click", () => {
+    const choice = $("checkoutChoice");
+    choice.hidden = !choice.hidden;
+    if (!choice.hidden) $("punchStatus").textContent = "Check-Out photo kaise doge — 📷 Live photo ya 🖼️ Album se?";
+  });
+  $("checkoutLiveBtn").addEventListener("click", () => { $("checkoutChoice").hidden = true; startPunch("checkout", "live"); });
+  $("checkoutAlbumBtn").addEventListener("click", () => { $("checkoutChoice").hidden = true; startPunch("checkout", "album"); });
 
   function handlePhoto(event) {
     const file = event.target.files && event.target.files[0];

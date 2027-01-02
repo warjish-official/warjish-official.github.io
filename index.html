@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Warjish">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header>
@@ -55,12 +55,17 @@
 
   <div class="card">
     <h2>Today's Punch</h2>
-    <!-- Check-In: live camera only (capture). Check-Out: NO capture, so phones
-         offer album/gallery (tracker screenshot) as well as camera. -->
+    <!-- Check-In: live camera only (capture="environment").
+         Check-Out: member chooses — Live photo (same capture input) or
+         Album se (NO capture, so gallery/tracker screenshot opens). -->
     <input type="file" id="liveCameraInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="checkoutGalleryInput" accept="image/*" hidden>
     <button class="btn btn-in" id="checkinBtn" type="button" disabled>🔒 Check-In</button>
     <button class="btn btn-out" id="checkoutBtn" type="button" disabled>🔒 Check-Out</button>
+    <div class="checkout-choice" id="checkoutChoice" hidden>
+      <button class="btn btn-choice" id="checkoutLiveBtn" type="button">📷 Live photo</button>
+      <button class="btn btn-choice" id="checkoutAlbumBtn" type="button">🖼️ Album se</button>
+    </div>
     <div class="muted" id="punchHint">Login karo — punch sirf members ke liye hai, baaki sab public hai.</div>
     <div class="muted" id="punchStatus" role="status" aria-live="polite"></div>
     <button class="btn btn-small" id="gpsRetryBtn" type="button" hidden>📍 Retry GPS with same photo</button>
@@ -235,6 +240,6 @@
   <button data-view="more" type="button"><span class="ic">⋯</span>More</button>
 </nav>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

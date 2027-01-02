@@ -207,7 +207,7 @@ if (typeof document !== "undefined") {
   const istNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
   const todayISTKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const istTime = (d) => (d || new Date()).toLocaleTimeString("en-IN",
-    { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+    { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "Asia/Kolkata" });
 
   /* ---------- network: the single POST guard ---------- */
   function fetchWithTimeout(url, options, timeoutMs) {
@@ -218,7 +218,7 @@ if (typeof document !== "undefined") {
     return fetch(url, opts).finally(() => { if (timer) clearTimeout(timer); });
   }
   async function fetchText(url) {
-    const r = await fetchWithTimeout(url, null, 15000);
+    const r = await fetchWithTimeout(url, { cache: "no-store" }, 15000);
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.text();
   }
@@ -438,7 +438,7 @@ if (typeof document !== "undefined") {
     todayTimes = {};
     if (PREVIEW_MODE) return; // logger not contacted at all in preview
     try {
-      const r = await fetchWithTimeout(LOGGER_URL + "?mode=today&t=" + Date.now(), null, 12000);
+      const r = await fetchWithTimeout(LOGGER_URL + "?mode=today&t=" + Date.now(), { cache: "no-store" }, 12000);
       if (!r.ok) throw new Error("HTTP " + r.status);
       const data = await r.json();
       if (data && Array.isArray(data.members)) {
@@ -462,16 +462,41 @@ if (typeof document !== "undefined") {
       lastSyncedAt = new Date();
       populateMemberSelect();
       renderToday(); renderStandings(); renderSync(); updatePunchButtons();
+      return true;
     } catch (e) {
       const msg = `<div class="err">⚠️ Live data load nahi hua (${esc(e.message)}). Internet check karke Refresh dabao — purana/galat data nahi dikhayenge.</div>`;
       $("todayBoard").innerHTML = msg; $("standings").innerHTML = msg; $("fundComp").innerHTML = msg;
       const saved = getAuthMember();
       if (saved && !members.length) { members = [{ id: 1, name: saved, misses: 0, fundBalance: 0, doneToday: false }]; populateMemberSelect(); }
       updatePunchButtons();
+      return false;
     }
   }
-  $("refreshBtn1").addEventListener("click", loadData);
-  $("refreshBtn2").addEventListener("click", loadData);
+  /* Refresh buttons (Today + Standings): visible feedback is the
+     whole point — previously loadData ran silently and the sync
+     line only showed minutes, so taps looked dead. Both buttons
+     share one in-flight refresh; user taps are never blocked by
+     the SW reload-loop guard (this is a data refresh, no reload). */
+  let refreshing = false;
+  async function refreshData() {
+    if (refreshing) return;
+    refreshing = true;
+    const btns = [$("refreshBtn1"), $("refreshBtn2")].filter(Boolean);
+    btns.forEach((b) => { b.disabled = true; b.textContent = "⏳ Refreshing..."; });
+    ["syncLine1", "syncLine2"].forEach((id) => { const el = $(id); if (el) el.textContent = "⏳ Refreshing live data..."; });
+    try {
+      const ok = await loadData();
+      btns.forEach((b) => { b.textContent = ok ? "✅ Updated" : "⚠️ Refresh failed — tap again"; });
+    } catch (e) {
+      btns.forEach((b) => { b.textContent = "⚠️ Refresh failed — tap again"; });
+    } finally {
+      refreshing = false;
+      btns.forEach((b) => { b.disabled = false; });
+      setTimeout(() => btns.forEach((b) => { b.textContent = "🔄 Refresh"; }), 1800);
+    }
+  }
+  $("refreshBtn1").addEventListener("click", refreshData);
+  $("refreshBtn2").addEventListener("click", refreshData);
   $("shareBtn").addEventListener("click", () => {
     if (!ranked.length) return;
     const msg = buildWhatsAppText(ranked, fund, daysToPayout(istNow()));

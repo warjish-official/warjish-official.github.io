@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0b0d10">
 <title>Warjish — Phase 2</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Warjish">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <header>
@@ -107,15 +107,9 @@
 
 <!-- ============ CONSTITUTION ============ -->
 <section class="view" id="view-constitution" aria-label="Constitution">
-  <div class="card short-card" id="shortConstitution">
-    <h2>⚡ Quick Summary — Short Constitution</h2>
-    <div class="muted">Main points only · ~2 minute read. Full constitution governs in case of any doubt.</div>
-    <div class="skel"></div><div class="skel"></div>
-  </div>
   <div class="card">
-    <h2>📜 The Warjish Constitution</h2>
-    <input id="artSearch" type="search" placeholder="Search articles… e.g. burpee, fine, hawaldar" aria-label="Search constitution">
-    <div class="muted" id="searchNote"></div>
+    <h2>🎬 Official Meme</h2>
+    <div id="memeBox"><div class="skel" style="height:200px"></div></div>
   </div>
   <div class="card">
     <h2>🎵 The Rule of Warjish</h2>
@@ -124,11 +118,20 @@
     <button class="btn btn-small" id="anthemBtn" type="button">▶ Play Anthem</button>
     <div class="muted" id="anthemNote">Opt-in only — autoplay nahi hoga. Tumhari Play/Pause choice yaad rahegi.</div>
   </div>
+  <div class="card short-card" id="shortConstitution">
+    <h2>⚡ Quick Summary — Short Constitution</h2>
+    <div class="muted">Main points only · ~2 minute read. Full constitution governs in case of any doubt.</div>
+    <div class="skel"></div><div class="skel"></div>
+  </div>
   <div class="card">
-    <h2>🎬 Official Meme</h2>
-    <div id="memeBox"><div class="skel" style="height:200px"></div></div>
+    <h2>📜 The Warjish Constitution</h2>
+    <input id="artSearch" type="search" placeholder="Search articles… e.g. burpee, fine, hawaldar" aria-label="Search constitution" autocomplete="off">
+    <div class="muted" id="searchNote" role="status" aria-live="polite"></div>
   </div>
   <div id="articles"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div class="card" id="searchNoResults" hidden>
+    <div class="muted">Koi article nahi mila. Doosra shabd try karo — jaise burpee, kitty, hawaldar.</div>
+  </div>
 </section>
 
 <!-- ============ MORE ============ -->
@@ -232,6 +235,6 @@
   <button data-view="more" type="button"><span class="ic">⋯</span>More</button>
 </nav>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

@@ -537,6 +537,9 @@ if (typeof document !== "undefined") {
           h.querySelector(".chev").textContent = open ? "▴" : "▾";
         });
       });
+      /* If the member typed in the search box before articles loaded,
+         apply that query now instead of leaving it silently ignored. */
+      applyConstitutionSearch();
     } catch (e) {
       $("articles").innerHTML =
         `<div class="err">⚠️ Constitution content (constitution.json) abhi is build ke saath nahi hai, ` +
@@ -545,16 +548,58 @@ if (typeof document !== "undefined") {
         `file:// par browser JSON load rok sakta hai.)</div>`;
     }
   }
-  $("artSearch").addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    let shown = 0;
-    document.querySelectorAll(".art").forEach((a) => {
-      const hit = !q || a.textContent.toLowerCase().includes(q);
-      a.style.display = hit ? "" : "none";
-      if (hit) { shown++; if (q) a.querySelector(".art-body").hidden = false; }
+  /* Constitution search: clause-level filtering. The old handler only
+     hid whole articles and expanded every matching article body in
+     full; the articles sat below the anthem/meme cards, so typing
+     produced no visible change near the search box and it looked
+     broken. Now matching clauses only are shown, expanded, directly
+     under the search bar, with a clear count / no-results state. */
+  function applyConstitutionSearch() {
+    const input = $("artSearch"), note = $("searchNote"), none = $("searchNoResults");
+    if (!input) return;
+    const q = input.value.trim().toLowerCase();
+    const arts = document.querySelectorAll("#articles .art");
+    if (!arts.length) {
+      if (note) note.textContent = q ? "Constitution load ho raha hai…" : "";
+      if (none) none.hidden = true;
+      return;
+    }
+    let shownArts = 0, shownClauses = 0;
+    arts.forEach((a) => {
+      const body = a.querySelector(".art-body");
+      const head = a.querySelector(".art-head");
+      let artHit = !q;
+      a.querySelectorAll(".clause").forEach((c) => {
+        const hit = !q || c.textContent.toLowerCase().includes(q);
+        c.style.display = hit ? "" : "none";
+        if (hit && q) { artHit = true; shownClauses++; }
+      });
+      /* Title-only match (no clause hit): still show the article. */
+      if (q && !artHit && head && head.textContent.toLowerCase().includes(q)) {
+        artHit = true;
+        a.querySelectorAll(".clause").forEach((c) => { c.style.display = ""; });
+      }
+      a.style.display = artHit ? "" : "none";
+      if (artHit) {
+        shownArts++;
+        if (body) body.hidden = !q;
+        if (head) {
+          head.setAttribute("aria-expanded", q ? "true" : "false");
+          const chev = head.querySelector(".chev");
+          if (chev) chev.textContent = q ? "▴" : "▾";
+        }
+      }
     });
-    $("searchNote").textContent = q ? shown + " article(s) mile" : "";
-  });
+    if (note) {
+      note.textContent = !q ? ""
+        : shownArts
+          ? shownArts + " article(s) mein " + shownClauses + " matching clause(s) mile — neeche dekho"
+          : "Koi article nahi mila";
+    }
+    if (none) none.hidden = !(q && shownArts === 0);
+  }
+  ["input", "search", "keyup"].forEach((evt) =>
+    $("artSearch").addEventListener(evt, applyConstitutionSearch));
 
   /* ---------- login UI ---------- */
   /* Login card shrink/expand: logged in = compact "Namaste, <name>"

@@ -266,25 +266,48 @@ if (typeof document !== "undefined") {
   }
 
   /* ---------- auth state ---------- */
+  /* A real session token only. Older builds stored the placeholder
+     "1" when the login response had no token field; that passed the
+     logged-in check (Namaste bar, punch buttons unlocked) but every
+     punch was rejected by the server as "Session expired", with no
+     path back to login. Treat placeholder/short tokens as logged out. */
+  function isRealToken(t) {
+    return typeof t === "string" && t.length >= 8 && t !== "1";
+  }
   function getAuthMember() {
     if (PREVIEW_MODE) return previewMember;
     try {
       const m = localStorage.getItem("warjish_auth_member") || "";
       const t = localStorage.getItem("warjish_auth_token") || "";
+      if (m && !isRealToken(t)) {
+        /* Stale placeholder session: clear it so the full login
+           dialog expands and a fresh PIN login stores a real token. */
+        localStorage.removeItem("warjish_auth_member");
+        localStorage.removeItem("warjish_auth_token");
+        return "";
+      }
       return (m && t) ? m : "";
     } catch (e) { return ""; }
   }
   function getAuthToken() {
-    try { return localStorage.getItem("warjish_auth_token") || ""; } catch (e) { return ""; }
+    try {
+      const t = localStorage.getItem("warjish_auth_token") || "";
+      return isRealToken(t) ? t : "";
+    } catch (e) { return ""; }
   }
   function saveAuth(res) {
+    const token = (res && (res.token || res.authToken || res.sessionToken)) || "";
+    if (!res || !res.name || !isRealToken(token)) return false;
     try {
       localStorage.setItem("warjish_auth_member", res.name);
-      localStorage.setItem("warjish_auth_token", res.token || "1");
+      localStorage.setItem("warjish_auth_token", token);
       localStorage.setItem("warjish_member_name", res.name);
-    } catch (e) {}
+    } catch (e) { return false; }
     pinSetMode = false;
+    return true;
   }
+  const isSessionExpired = (err) =>
+    /session expired/i.test(String((err && err.message) || err || ""));
   function clearAuth() {
     previewMember = ""; previewCheckedIn = false; pinSetMode = false;
     try {
@@ -762,10 +785,13 @@ if (typeof document !== "undefined") {
         const res = await authRequest({ action: "setPin", name: chosen, pin,
           commissionerCode: $("commissionerCodeInput").value.trim() });
         if (!res.ok) { msg.textContent = res.error || "Could not set PIN."; return; }
-        saveAuth(res);
+        if (!saveAuth(res)) { msg.textContent = "Login server ne session token nahi diya. Dobara login karo."; return; }
       } else {
         const res = await authRequest({ action: "login", name: chosen, pin });
-        if (res.ok) saveAuth(res);
+        if (res.ok && !saveAuth(res)) {
+          msg.textContent = "Login server ne session token nahi diya. Dobara login karo.";
+          return;
+        } else if (res.ok) { /* saved */ }
         else if (res.error === "NO_PIN") {
           pinSetMode = true;
           $("pinConfirmBlock").hidden = false;
@@ -781,6 +807,9 @@ if (typeof document !== "undefined") {
       $("commissionerCodeInput").value = "";
       onIdentityChange(); anthemOnEntry(); sendVisitorLog(chosen);
       loadTodayTimes().then(() => { renderToday(); updatePunchButtons(); });
+      /* Fresh token in hand: resend any queued punch for this member
+         (e.g. photo held after a session-expired rejection). */
+      retryQueuedForMember(chosen);
     } catch (e) {
       msg.textContent = "Could not reach the login server. Check internet and try again.";
     } finally {
@@ -904,6 +933,40 @@ if (typeof document !== "undefined") {
     } catch (e) { /* storage unavailable: nothing queued can persist */ }
   })();
 
+  async function retryQueuedForMember(member) {
+    if (PREVIEW_MODE || !member) return;
+    try {
+      await queuePurgeDone;
+      const items = (await uploadQueue.list()).filter((it) => it.member === member);
+      for (const it of items) {
+        const out = await uploadQueue.retryOne(it.idempotencyKey);
+        if (out.ok) {
+          showReceipt("✅ <strong>Punch confirmed!</strong> Login ke baad saved photo server ko chali gayi.");
+          $("punchStatus").textContent = "";
+          loadData();
+        } else if (isSessionExpired(out.error)) {
+          handleSessionExpired();
+          break;
+        }
+      }
+    } catch (e) { /* queue UI still shows manual Retry */ }
+    renderQueue(); updatePunchButtons();
+  }
+
+  /* Server rejected the token: clear the dead session, expand the
+     full login dialog, hide the GPS-retry button (this is not a GPS
+     problem), keep the photo queued. After re-login the queued
+     punch resends automatically with the fresh token. */
+  function handleSessionExpired() {
+    clearAuth(); pinSetMode = false;
+    const gpsBtn = $("gpsRetryBtn"); if (gpsBtn) gpsBtn.hidden = true;
+    onIdentityChange(); // expands login dialog back
+    $("punchStatus").textContent =
+      "⚠️ Session expire ho gaya tha — photo device par safe hai. Upar PIN se dobara login karo, photo khud bhej di jayegi.";
+    const card = $("loginCard");
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function renderQueue() {
     await queuePurgeDone;
     const items = await uploadQueue.list().catch(() => []);
@@ -924,6 +987,8 @@ if (typeof document !== "undefined") {
         if (out.ok) {
           showReceipt("✅ <strong>Punch confirmed on retry!</strong> Server receipt mil gaya.");
           loadData();
+        } else if (isSessionExpired(out.error)) {
+          handleSessionExpired();
         } else {
           $("punchStatus").textContent = "⚠️ Retry fail: " + out.error + " — photo abhi bhi device par safe hai.";
         }
@@ -1141,10 +1206,15 @@ if (typeof document !== "undefined") {
           let queued = true;
           try { await queuePurgeDone; await uploadQueue.enqueue({ ...item, lastError: err.message || String(err) }); }
           catch (qErr) { queued = false; }
-          statusEl.textContent = queued
-            ? "⚠️ Punch server tak confirm nahi hua (" + (err.message || err) + "). Photo is device par save hai — neeche Retry dabao jab net theek ho."
-            : "⚠️ Punch confirm nahi hua aur photo device par save bhi nahi ho payi (storage full?). Dobara punch karo.";
-          renderQueue();
+          if (isSessionExpired(err) && queued) {
+            renderQueue();
+            handleSessionExpired();
+          } else {
+            statusEl.textContent = queued
+              ? "⚠️ Punch server tak confirm nahi hua (" + (err.message || err) + "). Photo is device par save hai — neeche Retry dabao jab net theek ho."
+              : "⚠️ Punch confirm nahi hua aur photo device par save bhi nahi ho payi (storage full?). Dobara punch karo.";
+            renderQueue();
+          }
         } finally {
           updatePunchButtons();
           if (inputEl) inputEl.value = "";
@@ -1243,6 +1313,18 @@ if (typeof document !== "undefined") {
   newCaptcha();
   tickCountdown();
   onIdentityChange();       // remembered member lands on Today, punch unlocked
+  /* Verify the remembered token with the auth server: a dead token
+     must expand the login dialog now, not fail at punch time. */
+  if (!PREVIEW_MODE && getAuthMember()) {
+    const memberAtLoad = getAuthMember();
+    authRequest({ action: "verify", token: getAuthToken() })
+      .then((res) => {
+        if (!res || res.ok !== true || (res.name && res.name !== memberAtLoad)) {
+          if (getAuthMember() === memberAtLoad) handleSessionExpired();
+        }
+      })
+      .catch(() => { /* offline: keep session, punch path handles it */ });
+  }
   loadData();
   loadMeme();
   loadConstitution();

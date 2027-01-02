@@ -1,0 +1,440 @@
+{
+  "articles": [
+    {
+      "num": 1,
+      "title": "Purpose, Membership & Binding Nature",
+      "clauses": [
+        {
+          "id": "1.1",
+          "heading": "Mission",
+          "html": "<p>The primary objective of <strong>Warjish</strong> is to enforce strict physical fitness accountability, eliminate excuses, and ensure consistent workout discipline among all active male members of the group (hereinafter collectively referred to as <strong>\"Warjishers\"</strong> or individually as a <strong>\"Warjisher\"</strong>) through financial penalties, strict verification protocols, and extreme peer pressure.</p>"
+        },
+        {
+          "id": "1.2",
+          "heading": "Binding Nature",
+          "html": "<p>By remaining a participant in the \"Warjish\" WhatsApp group, every Warjisher unconditionally agrees to be bound by all articles, timelines, fines, Committee rulings, and verbal abuse outlined in this Constitution.</p>"
+        },
+        {
+          "id": "1.3",
+          "heading": "Definitions",
+          "html": "<p>In this Constitution:</p><ul><li><strong>\"Local time\"</strong> means the local standard time of the country or jurisdiction in which the Warjisher is physically present at the relevant time.</li><li><strong>\"Workout day\"</strong> means each of Monday, Tuesday, Wednesday, Thursday, Friday and Saturday.</li><li><strong>\"Payout cycle\"</strong> means the two-month evaluation period at the end of which the Warjish Fund is distributed under Article 6, subject to the inaugural-cycle exception in Article 6.5.</li><li><strong>\"The app\"</strong> means the official Warjish application/website.</li><li><strong>\"Calendar week\"</strong> means the weekly cycle defined in Article 2.1, commencing Monday at 12:00 AM and concluding Sunday at 11:59 PM, local time.</li><li><strong>\"Committee\" and \"Commissioners\"</strong> mean one and the same body. The two terms are used interchangeably in this Constitution and refer to that single body in every Article.</li><li><strong>\"Active Warjishers\"</strong> means Warjishers currently bound by this Constitution and tracked under it, excluding any Warjisher on approved medical leave under Article 4.5 for the duration of that leave.</li><li><strong>\"Completed day\"</strong> means a workout day credited as done, whether by a verified workout, 200 burpees under Article 4.3, a long run or its recovery day under Article 2.7, approved medical leave under Article 4.5, or a compensatory rest day under Article 9.8.</li><li><strong>\"Missed day\"</strong> means a workout day that is neither a completed day nor excused under this Constitution, subject to deduction upon Sunday redemption under Article 4.2.</li></ul>"
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "title": "Workout Schedule & Timing",
+      "clauses": [
+        {
+          "id": "2.1",
+          "heading": "The Weekly Cycle",
+          "html": "<p>The official Warjish week commences on <strong>Monday at 12:00 AM</strong> and concludes on <strong>Sunday at 11:59 PM</strong>, in each Warjisher's local time.</p>"
+        },
+        {
+          "id": "2.2",
+          "heading": "Mandatory Attendance",
+          "html": "<p>Every Warjisher must complete a minimum of <strong>six (6) workout days</strong> per week (Monday through Saturday). A day credited or excused under Articles 2.7, 4.3, 4.5 or 9.8 counts as a completed day for this purpose; a Sunday Kitty session attended under Article 9.8 likewise counts as that week's sixth session for an attendee who takes the compensatory Monday rest.</p>"
+        },
+        {
+          "id": "2.3",
+          "heading": "Official Rest Day",
+          "html": "<p><strong>Sunday</strong> is designated as the official rest day, subject to the Extra Credit Prohibition in Article 2.4, the Long Run Credit in Article 2.7, the Sunday Redemption Clause in Article 4.2, and the Sunday Kitty compensatory rest rule in Article 9.8.</p>"
+        },
+        {
+          "id": "2.4",
+          "heading": "Extra Credit Prohibition",
+          "html": "<p>A voluntary Sunday workout — other than a Sunday Redemption session under Article 4.2 or a Sunday Kitty session under Article 9 — earns no financial reward, bonus, credit, or carry-forward immunity for future weeks, and shall be formally recorded as <em>\"Good for him.\"</em> A Sunday long run is governed by Article 2.7 and likewise earns no credit or recovery day.</p>"
+        },
+        {
+          "id": "2.5",
+          "heading": "Gym Check-In Cut-Off & Late-Night Gym Exception",
+          "html": "<p>This Article governs <strong>gym sessions only</strong>. For standard gyms closing at 10:00 PM local time, the gym check-in photo must be uploaded on the app on or before <strong>8:30 PM local time</strong> (or <strong>9:00 PM local time</strong> for qualifying under-60 kg Category B members under Article 3.5). A Warjisher may check in later only if he attends a gym that remains open late enough for him to complete his full required session before closing, and his check-in must in every case be <strong>early enough to complete that full session before the gym closes</strong>; a check-in so late that the full session cannot be completed before closing shall not count. Check-ins for burpee sessions, long runs and travel workouts are governed by Articles 4.4, 2.7 and 5.2 respectively, and not by this cut-off; a finalized Kitty session is governed by its scheduled start time under Article 9.</p>"
+        },
+        {
+          "id": "2.6",
+          "heading": "Midnight Cross-Over Rule",
+          "html": "<p>Where a session begins with a check-in on or before 11:59 PM local time and ends with a check-out after 12:00 AM midnight local time, the session is credited exclusively to the calendar day of check-in, not check-out. This applies to gym sessions, burpee sessions under Article 4.4, long runs under Article 2.7 and travel workouts under Article 5.2, provided the session began on the credited day. Proof that would otherwise be due before midnight of the credited day (burpee segment videos, long-run route record) shall instead be submitted <strong>within thirty (30) minutes of check-out</strong>. A fine deadline under Article 4.1 does not expire while such a session is still in progress; if the completed session proves invalid, the fine is payable immediately upon check-out or upon the Committee's determination, whichever is later.</p>"
+        },
+        {
+          "id": "2.7",
+          "heading": "The Long Run Credit & Recovery Days (21 km / 42 km)",
+          "html": "<p>A Warjisher who completes a run of <strong>at least twenty-one (21) kilometres</strong> in a single session, whether <strong>outdoors or on a treadmill</strong>, shall have that day credited as a completed workout day, and the duration and calorie requirements of Article 3.5 shall not apply to that session. The <strong>immediately following workout day</strong> shall be a <strong>recovery day</strong> for that Warjisher: it shall be recorded as a completed day, shall attract no fine, and shall not count as a missed day for the leaderboard, the Top-5 payout evaluation, or the Hawaldar designation. A Warjisher who completes a run of <strong>at least forty-two (42) kilometres</strong> in a single session, whether outdoors or on a treadmill, shall likewise have that day credited as a completed workout day, and the <strong>two immediately following workout days</strong> shall be recovery days on the same terms. This credit — whether for 21 kilometres or 42 kilometres — may be claimed <strong>only once in each calendar week</strong> in total. Where a 21-kilometre run is completed on a Saturday, the Sunday rest day under Article 2.3 shall itself be the recovery day and no recovery day shall carry forward to Monday. Where a 42-kilometre run is completed on a Saturday, the Sunday rest day shall count as the first recovery day and the following Monday shall be the second recovery day. <strong>A long run completed on a Sunday earns no credit and no recovery day under this Article.</strong> <strong>Proof:</strong> a geo-tagged check-in photo on the app before the run and a geo-tagged check-out photo after the run are mandatory, together with the fitness tracker's <strong>GPS route record showing distance, duration and pace</strong> (for a treadmill run, the treadmill's distance record with the tracker summary), shared in the Warjish group before midnight local time of the run day as permanent media, subject to the midnight cross-over rule in Article 2.6. A distance claim without the route record, or with a pace the Committee finds implausible for a run, shall not be accepted, and the day shall be treated under the ordinary rules. <strong>No stacking:</strong> if the immediately following workout day is already a completed or excused day (including approved medical leave under Article 4.5 or compensatory rest under Article 9.8), the recovery day or days are absorbed by such days and do not carry further; a long run performed on a recovery day, medical-leave day or compensatory rest day earns no additional recovery day.</p>"
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "title": "Verification, Identity & Proof",
+      "clauses": [
+        {
+          "id": "3.1",
+          "heading": "App-Only Proof",
+          "html": "<p>Every Warjisher shall record the check-in and check-out proof required for that session <strong>exclusively through the app</strong>. The check-in photo, check-out photo and fitness tracker screenshot shall be uploaded directly on the app. Any such proof shared only on WhatsApp or any other medium outside the app shall not be accepted as valid proof, and the workout shall be treated as unverified, attracting the fine under Article 4.1. The only exceptions are: the Offline / Internet Outage Verification in Article 3.7; burpee segment videos, which are shared in the Warjish group under Article 4.4; and long-run route records, which are shared in the Warjish group under Article 2.7. In particular, WhatsApp <strong>\"View Once\"</strong> or other disappearing media shall never be accepted as proof.</p>"
+        },
+        {
+          "id": "3.2",
+          "heading": "Geo-Tagging & Official Record",
+          "html": "<p>Geo-tagging having been enabled on the app, each check-in and check-out shall record the Warjisher's precise location and the precise time of check-in or check-out, as applicable, and the same shall be the record used for verification of duration and cut-off compliance, as part of the official record under Article 12.1.</p>"
+        },
+        {
+          "id": "3.3",
+          "heading": "GPS Accuracy — Warn-Only",
+          "html": "<p>Weak GPS accuracy shall warn the Warjisher and be stamped on the record for Committee review, but a check-in or check-out shall <strong>never be rejected for GPS accuracy alone</strong>, and no gym-radius or geofence check shall apply.</p>"
+        },
+        {
+          "id": "3.4",
+          "heading": "Universal Gym Check-In Photo",
+          "html": "<p>A live gym <strong>check-in photo</strong> is mandatory at all costs for <strong>every gym session</strong>, upon entering the gym. Shyness, camera anxiety, or crowded gyms are strictly invalid excuses.</p>"
+        },
+        {
+          "id": "3.5",
+          "heading": "Session Proof by Category",
+          "html": "<p>The category for a session is determined by the proof actually submitted for that session, and the Warjisher must satisfy that category in full; the exemptions of one category cannot be combined with the requirements of the other.</p><ul><li><strong>Category A — Warjishers WITH Fitness Trackers:</strong><ul><li><em>Telemetry Proof:</em> Must upload a post-workout screenshot of their fitness tracker data on the app.</li><li><em>400-Calorie Minimum:</em> Must burn a minimum of <strong>400 active calories</strong> across the entire workout session (strength training and cardio combined).</li><li><em>Check-Out Exemption:</em> Uploading a gym check-out photo is not mandatory for Warjishers submitting valid fitness tracker data; the tracker screenshot upload itself serves as the check-out record.</li></ul></li><li><strong>Category B — Warjishers WITHOUT Fitness Trackers:</strong><ul><li><em>Mandatory Check-Out Photo:</em> Must upload a live check-out photo on the app upon leaving the gym, in addition to the mandatory check-in photo.</li><li><em>Minimum Duration (General &amp; Under-60 kg Rule):</em> Must complete a minimum workout duration of <strong>1.5 hours (90 minutes)</strong>, verified by the timestamps between check-in and check-out photos. <strong>Exception:</strong> Warjishers weighing less than <strong>60 kg</strong> without a fitness tracker must complete a minimum workout duration of <strong>60 minutes (1 hour)</strong> instead of 90 minutes.</li></ul></li></ul>"
+        },
+        {
+          "id": "3.6",
+          "heading": "Identity, PIN & Account Security",
+          "html": "<ul><li>Check-in and check-out may be recorded only under the Warjisher's own verified login on the app; no Warjisher shall record a punch for or as another Warjisher.</li><li>Each Warjisher sets his own <strong>4-digit PIN</strong> on first login. The <strong>first setting of a PIN, and any PIN reset, requires the commissioner code</strong> issued by the Commissioners; existing set PINs are unaffected.</li><li><strong>Five (5) wrong PIN attempts</strong> shall lock login for that Warjisher for <strong>fifteen (15) minutes</strong>.</li></ul>"
+        },
+        {
+          "id": "3.7",
+          "heading": "Offline / Internet Outage Verification (Conference Call Proof)",
+          "html": "<p>In the event a Warjisher is unable to upload his check-in photo, check-out photo, or fitness tracker screenshot on the app due to the absence or disruption of internet connectivity, he must initiate a live conference call (video calls strongly preferred) with at least <strong>two (2) active Warjishers</strong> at both the start and the end of the session as real-time verification proof of his workout, and shall upload the app proof as soon as connectivity returns on the same day. This exception covers gym and travel workout proof and the app check-in/check-out for a burpee session or long run; it does <strong>not</strong> replace the recorded burpee videos required by Article 4.4 or the route record required by Article 2.7, which must still be recorded and submitted when connectivity returns, subject to Article 2.6. It does not cover PIN login, and Kitty attendance is verified by the Host and members present rather than by conference call.</p>"
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "title": "Fines, Refunds, Exemptions & Medical Leave",
+      "clauses": [
+        {
+          "id": "4.1",
+          "heading": "Standard Monetary Penalty",
+          "html": "<p>Missing any mandatory workout day (or failing any check-in, check-out, duration/cut-off, 400-calorie, app-only proof, or conference-call verification requirement) incurs an immediate fine of <strong>₹500 per missed day</strong>, payable directly to the designated <strong>Warjish Group Bank Account</strong> before midnight local time of the missed day, subject to the midnight cross-over rule in Article 2.6.</p>"
+        },
+        {
+          "id": "4.2",
+          "heading": "The Sunday Redemption Clause (Refund)",
+          "html": "<p>If a Warjisher misses a weekday session and deposits the ₹500 fine, he may reclaim a <strong>100% refund (₹500)</strong> by completing a fully verified gym session on the immediately following <strong>Sunday</strong> (satisfying all applicable Category A or Category B rules under Article 3.5). The missed day shall count as a missed day unless and until it is so redeemed; upon redemption, the ₹500 fine shall be reversed and <strong>one missed day shall be deducted</strong> from the Warjisher's record. Where a payout day falls before the redemption Sunday, the standings as on that payout day shall govern that payout, and the deduction shall instead apply in the payout cycle in which the redemption Sunday falls.</p>"
+        },
+        {
+          "id": "4.3",
+          "heading": "The 200-Burpee Exemption (Once Per Week Limit)",
+          "html": "<ul><li>Instead of a gym workout on a workout day, a Warjisher may execute <strong>200 burpees at home</strong> — or, under Article 5.2, while travelling — within a strict time limit of <strong>90 minutes</strong> (verified only by recorded video under Article 4.4). Burpees performed while travelling under Article 5.2 do not exhaust this once-per-week allowance.</li><li>Completing the 200 burpees is itself a workout for that day: the day shall be recorded as a <strong>completed workout day</strong>, shall <strong>not be counted as a missed day or leave taken</strong>, and shall have <strong>no adverse effect on the leaderboard</strong>, the Top-5 payout evaluation under Article 6.2, or the Hawaldar designation under Article 8; the Warjisher also keeps his Sunday rest day intact.</li><li><strong>Strict Cap:</strong> Allowed <strong>only once per calendar week</strong> at home. Travel burpees under Article 5.2 are additional to, and do not count against, this cap. Burpees cannot be used a second time at home in the same calendar week; a further missed day that week attracts the ₹500 fine under Article 4.1, subject to Sunday redemption under Article 4.2. Burpees performed on a recovery day, medical-leave day, compensatory rest day or Sunday earn no credit and do not consume this allowance.</li></ul>"
+        },
+        {
+          "id": "4.4",
+          "heading": "Burpee Verification — Video Proof Mandatory",
+          "html": "<p>The 200 burpees shall be verified <strong>only by recorded video</strong>, at normal speed. <strong>Time-lapse video shall not be accepted. A live video call — whether with the Committee, the Commissioners, or any Warjisher — shall not constitute proof of burpees. Fitness tracker data shall not constitute proof of burpees. No calorie requirement applies to this exemption: the 200-burpee rule has nothing to do with the 400-calorie rule in Article 3.5, and calories neither prove nor are required for burpees.</strong> The Warjisher may divide the 200 burpees into <strong>as many segments as he wishes, of whatever size suits him</strong>. Each segment shall be a single continuous, unedited recording in which his full body remains visible and every burpee can be clearly counted; at the start of each segment he shall state the cumulative count he is starting from, and at the end, the cumulative count completed, so that the segments together account for all 200 burpees without gap or overlap. Rest and charging breaks between segments are permitted, provided all segments are completed within the overall 90-minute limit. <strong>Whether the burpees are performed at home or while travelling, a geo-tagged check-in photo on the app before the first segment and a geo-tagged check-out photo after the last segment are mandatory</strong>, and the 90-minute limit shall be measured between that check-in and check-out. All segment videos must be shared in the Warjish group before midnight (local time) of the credited day, as permanent media or a permanent drive link in accordance with Article 3.1, subject to the midnight cross-over rule in Article 2.6. Recording at reduced resolution to manage file size and storage is permitted, provided every burpee remains clearly countable and the recording is at normal speed, not time-lapse. If the segments together do not account for all 200 burpees, or any segment is edited or uncountable, or the app check-in/check-out is missing, or the videos are not submitted in time, the exemption shall be denied and the ₹500 fine under Article 4.1 shall apply.</p>"
+        },
+        {
+          "id": "4.5",
+          "heading": "Medical Emergency & Approved Medical Leave",
+          "html": "<ul><li>Genuine <strong>medical emergencies</strong> are the <strong>only ground</strong> on which a Warjisher may be granted medical leave from a mandatory workout.</li><li><strong>Mandatory Prior Notice:</strong> A Warjisher seeking medical leave <strong>must notify and request the Committee in writing prior to missing the workout</strong>. Post-facto excuses will not be entertained.</li><li><strong>Committee Discretion:</strong> The <strong>Warjish Committee</strong> holds sole and final authority to evaluate the genuineness of the medical emergency on a <strong>case-by-case basis</strong>. Minor fatigue, laziness, or routine soreness will be summarily rejected and met with fines and ridicule.</li><li><strong>Medical Leave Fine:</strong> Approval of medical leave shall <strong>not exempt</strong> the Warjisher from fine. A Warjisher on approved medical leave shall pay a fine of <strong>₹100 per workout day</strong> of absence, in lieu of the standard fine of ₹500 under Article 4.1. Sundays shall not be counted and shall attract no fine under this clause (see Article 2.3).</li><li><strong>Seven-Day Cap:</strong> The fine under this clause shall be levied for a maximum of <strong>seven (7) workout days</strong> per continuous period of approved medical leave, and shall not exceed <strong>₹700</strong> in aggregate for such period. Where the medical emergency continues beyond seven workout days, <strong>no fine shall be payable from the eighth workout day onwards</strong>, for so long as the medical leave remains approved by the Committee.</li><li><strong>No Effect on Leaderboard Standing:</strong> Days of approved medical leave shall <strong>not be counted as missed workout days</strong> for the purposes of the live leaderboard, the Top-5 pro-rata payout evaluation under Article 6.2, or the Hawaldar designation under Article 8. Payment of the ₹100 medical leave fine shall not, by itself, affect the Warjisher's leaderboard position in any manner.</li><li>All fines collected under this clause (the <strong>\"Sick Leave Fines\"</strong>) shall be credited to the <strong>Warjish Fund</strong> under Article 6.1.</li></ul>"
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "title": "Travel Rules",
+      "clauses": [
+        {
+          "id": "5.1",
+          "heading": "Mandatory Workouts During Travel, Work, or Functions",
+          "html": "<p>Being on vacation, traveling domestically or abroad for work, or attending any family function or wedding does <strong>not</strong> spare any Warjisher from these rules. The weekly cycle remains Monday through Sunday in the Warjisher's local time.</p>"
+        },
+        {
+          "id": "5.2",
+          "heading": "Travel No-Gym Exception (30-Minute Radius Rule)",
+          "html": "<ul><li>When a Warjisher is travelling and <strong>no gym is accessible within a 30-minute travel range</strong> of his place of stay, he may instead complete a physical workout proved under this Article, or execute <strong>200 burpees</strong> as a permitted exception without exhausting his standard weekly burpee allowance under Article 4.3. A 21-kilometre long run while travelling is governed by Article 2.7. One session earns credit under one rule only; the same session cannot be counted both as a travel workout and as burpees or a long run.</li><li><strong>Proof for a travel workout:</strong> mandatory geo-tagged app check-in and check-out, together with either the fitness tracker's record of at least 400 active calories, or — where the Warjisher has no fitness tracker — a workout duration of at least 90 minutes (60 minutes for a Warjisher weighing less than 60 kg), verified by the check-in and check-out timestamps, in accordance with Article 3.5.</li><li>Where the Warjisher elects to execute <strong>200 burpees</strong> under this exception, the verification standard under <strong>Article 4.4</strong> shall apply in full: recorded normal-speed video proof in segments of his choosing, mandatory geo-tagged app check-in and check-out, and no tracker proof and no live-video-call proof. Such travel burpees do not exhaust the once-per-week allowance in Article 4.3.</li><li><strong>Poor Gym Quality Is Not an Excuse:</strong> If a gym exists within 30 minutes of the Warjisher's stay, he must train there regardless of equipment limitations or facility standards. Complaints regarding poor quality, small size, or basic equipment of a nearby gym shall be summarily rejected.</li></ul>"
+        }
+      ]
+    },
+    {
+      "num": 6,
+      "title": "The Warjish Fund & Top-5 Pro-Rata Payout",
+      "clauses": [
+        {
+          "id": "6.1",
+          "heading": "Fund Accumulation",
+          "html": "<p>The <strong>Warjish Fund</strong>, held in the group bank account, consists of: fines under Article 4.1 that are not refunded under Article 4.2; Sick Leave Fines collected under Article 4.5; and new member joining fees received under Article 7. A fine that is refunded under the Sunday Redemption Clause does not enter the Fund; once the Sunday redemption opportunity for that week has passed without refund, the fine is permanent Fund property. Kitty fines under Article 9.5 are <strong>not</strong> part of the Warjish Fund and are distributed separately under that Article.</p>"
+        },
+        {
+          "id": "6.2",
+          "heading": "Tiered Pro-Rata Distribution to Top 5 Slots (Boundary Tie Rule)",
+          "html": "<p>At the end of every payout cycle under Article 6.5, 100% of the balance of the <strong>Warjish Fund</strong> shall be divided into <strong>five (5) equal Top-5 Prize Slots of 20% each</strong> and distributed strictly in ascending order of missed workout days (fewest missed days first):</p><ul><li><strong>Outright Top 5 Qualifiers (No Boundary Tie):</strong> Any Warjisher who finishes strictly within the top five (5) positions without tying across the 5th-place cutoff boundary receives a full <strong>20% share (100% ÷ 5)</strong> of the Warjish Fund.</li><li><strong>Boundary Tie Split Rule:</strong> Whenever two or more Warjishers finish with the exact same number of missed workout days across the 5th-place cutoff boundary, every Warjisher ranked strictly ahead of that tied group retains their full 20% slot, and all Warjishers tied at the boundary tier share the remaining Top-5 percentage pool equally (<strong>Remaining Percentage ÷ Number of Tied Members</strong>).</li></ul>"
+        },
+        {
+          "id": "6.3",
+          "heading": "Post-Payout Balance Reset & Rounding Residue",
+          "html": "<p>Immediately upon distribution, the active Warjish Fund balance shall reset to <strong>₹0</strong> for the commencement of the next cycle. Where percentage shares do not divide the Fund evenly in whole rupees, each share shall be rounded down to the nearest rupee and the <strong>residue so remaining shall stay in the Warjish Fund and carry forward into the next payout cycle</strong> as its opening balance.</p>"
+        },
+        {
+          "id": "6.4",
+          "heading": "Official Payout Examples",
+          "html": "<ul><li><em>Example 1 (6-Way Tie for 1st Place):</em> If Members 1 through 6 all finish with 0 missed days, all six (6) members share the 100% pool equally, receiving <strong>16⅔% (100% ÷ 6)</strong> each.</li><li><em>Example 2 (7-Way Tie for 1st Place):</em> If Members 1 through 7 all finish with 0 missed days, all seven (7) members share the 100% pool equally, receiving <strong>14²⁄₇% (100% ÷ 7)</strong> each.</li><li><em>Example 3 (4 Outright Leaders + 2 Tied at 5th Place):</em> If Members 1 through 4 finish with 0 missed days (claiming 4 × 20% = 80% of the Fund), and Members 5 and 6 tie with 1 missed day each, then Members 1–4 receive 20% each, and Members 5 and 6 split the remaining 20% (100% − 80%) equally at <strong>10% (20% ÷ 2)</strong> each.</li><li><em>Example 4 (3 Outright Leaders + 4 Tied Across 4th–7th Place):</em> If Members 1 through 3 finish with 0 missed days (claiming 3 × 20% = 60% of the Fund), and Members 4 through 7 tie with 1 missed day each, then Members 1–3 receive 20% each, and Members 4–7 split the remaining 40% (100% − 60%) equally at <strong>10% (40% ÷ 4)</strong> each.</li></ul>"
+        },
+        {
+          "id": "6.5",
+          "heading": "Inaugural Distribution & Rolling Schedule",
+          "html": "<ul><li><strong>First Payout Date: February 28, 2027</strong> (fund resets to ₹0 on March 1, 2027).</li><li><strong>Three-Month Exception for First Cycle:</strong> As a one-time exception for the inaugural payout, workout attendance and regularity shall be counted retroactively from <strong>December 1, 2026 through February 28, 2027</strong> (a full 3-month evaluation window).</li><li><strong>Subsequent Cycles:</strong> Following February 28, 2027, the fund collection, Top-5 pro-rata evaluation, payout, and reset to ₹0 shall carry forward automatically every two (2) months, with payout on the <strong>last day of every second month</strong> (April 30, 2027, June 30, 2027, August 31, 2027, and so on).</li></ul>"
+        }
+      ]
+    },
+    {
+      "num": 7,
+      "title": "New Member Induction & Entry Fee",
+      "clauses": [
+        {
+          "id": "7.1",
+          "heading": "Conditions for Official Induction",
+          "html": "<p>An applicant becomes an official Warjisher only upon completing <strong>both</strong>: (a) posting written or digital acknowledgment in the Warjish group, and (b) transferring the designated <strong>Entry Fee</strong> to the Warjish Group Bank Account (which goes directly into the Warjish Fund under Article 6.1). Official tracking begins strictly at <strong>12:00 AM local time on the immediate following Monday</strong>.</p>"
+        },
+        {
+          "id": "7.2",
+          "heading": "Case-by-Case Entry Fee (Commissioner Authority)",
+          "html": "<p>There is no fixed entry fee. The applicable joining fee for each new applicant shall be determined on a <strong>case-by-case basis by the Warjish Commissioners</strong>, whose decision is final and non-negotiable.</p>"
+        },
+        {
+          "id": "7.3",
+          "heading": "Second-Half Cycle Induction (Late-Entry Premium)",
+          "html": "<p>Standard inductions occur during the first half of an evaluation cycle. An applicant may be permitted to join during the <strong>second half of an active payout cycle</strong> (or after <strong>January 15, 2027</strong> for the inaugural cycle) <strong>only if he pays a higher joining fee than usual</strong>, as determined case-by-case by the Commissioners to offset his reduced exposure to daily fines. Once inducted, he holds full, equal eligibility for that cycle's Top-5 pro-rata payout.</p>"
+        },
+        {
+          "id": "7.4",
+          "heading": "Zero Cherry-Picking of Start Dates",
+          "html": "<p>Once the Entry Fee is received, the applicant's start date is locked to the immediate next Monday. Applicants may not postpone or cherry-pick their start date due to travel, events, or workload.</p>"
+        }
+      ]
+    },
+    {
+      "num": 8,
+      "title": "The Hawaldar Designation & Shame Protocol",
+      "clauses": [
+        {
+          "id": "8.1",
+          "heading": "Nature of the Designation",
+          "html": "<p>The title of <strong>\"Hawaldar\"</strong> is formally designated as an official performance-based penalty and mockery badge conferred upon the lowest-performing Warjisher(s) of each payout cycle. The designation is calculated <strong>only on the number of missed workout days</strong>. Fines — of any kind, including Sick Leave Fines — play no part in the calculation and shall not break or create a tie. Where two or more Warjishers tie at the bottom on missed workout days, they shall share the title as joint Hawaldars for that cycle.</p>"
+        },
+        {
+          "id": "8.2",
+          "heading": "Current Cycle Vacancy",
+          "html": "<p>Following the honourable relief of the inaugural holder, the post of Hawaldar shall remain <strong>vacant</strong> until the conclusion of the active evaluation cycle on <strong>February 28, 2027</strong>. The provisional badge under Article 8.3 does not fill this vacant post.</p>"
+        },
+        {
+          "id": "8.3",
+          "heading": "Live Provisional Tagging",
+          "html": "<p>Throughout every active cycle, the Warjisher(s) currently at the bottom of the live leaderboard — calculated <strong>only on the highest number of missed workout days</strong>, fines playing no part — shall automatically carry the live provisional <strong>\"HAWALDAR ALERT\"</strong> badge next to their names. Warjishers tied at the bottom on missed workout days shall all carry the badge jointly.</p>"
+        },
+        {
+          "id": "8.4",
+          "heading": "Official Conferment & Header Portrait",
+          "html": "<p>At the end of each evaluation cycle (February 28, 2027, and every subsequent 2-month payout milestone), the Warjisher(s) finishing in last place shall be officially conferred the title of Hawaldar (jointly, where tied under Article 8.1) for the entire duration of the following cycle, and their uniformed portrait(s) shall be featured prominently in the website header until dethroned at the next payout date.</p>"
+        }
+      ]
+    },
+    {
+      "num": 9,
+      "title": "The Warjish Kitty & Weekly Group Sessions",
+      "clauses": [
+        {
+          "id": "9.1",
+          "heading": "Weekly Group Workout Mandate",
+          "html": "<p>Under the <strong>Warjish Kitty</strong> initiative, a collective group workout session shall be conducted <strong>once every calendar week</strong> to foster camaraderie, competitive intensity, and shared accountability.</p>"
+        },
+        {
+          "id": "9.2",
+          "heading": "Rotating Host & Mandatory Participation",
+          "html": "<p>Every calendar week, one Warjisher shall be designated as the <strong>Host</strong> on a strict rotational basis so every member gets a turn; a Host on approved medical leave is skipped and takes the next available turn. The Host <strong>must also perform the workout alongside the group</strong>. Participation is mandatory for the Host and for every Warjisher who confirms availability for the finalized date; a Warjisher who does not confirm owes no Kitty fine, but remains bound by his ordinary daily workout obligation. There is <strong>no judge or referee</strong> during the workout; every Warjisher is bound by self-accountability and peer enforcement.</p>"
+        },
+        {
+          "id": "9.3",
+          "heading": "Date & Venue Selection (70% Quorum & WhatsApp Poll)",
+          "html": "<ul><li><strong>Voting Responsibility:</strong> The Host shall select the venue and conduct an official availability poll in the WhatsApp group to finalize a date convenient to the group.</li><li><strong>Minimum 70% Attendance Threshold:</strong> A date shall be finalized only if at least <strong>70% of active Warjishers</strong> confirm their availability on that date, <strong>rounded down</strong> to the nearest whole Warjisher. By way of example, with eleven (11) active Warjishers, 70% is 7.7, which rounds down to a minimum of <strong>seven (7)</strong> confirmations.</li><li><strong>Flexible Weekly Day:</strong> The Kitty day may vary from week to week and need not be fixed to a particular day, provided the 70% attendance quorum is met. If no proposed date meets the quorum, the Host shall propose further dates within that calendar week; no Kitty fine arises from a date that was never finalized.</li></ul>"
+        },
+        {
+          "id": "9.4",
+          "heading": "Workout Publication & Private Exercise Variations",
+          "html": "<ul><li><strong>Prompt Release:</strong> Once the participating members, date, and venue are finalized, the Host shall post the workout in the WhatsApp group as soon as possible (ASAP).</li><li><strong>Private DM Substitutions Only:</strong> If any Warjisher is unable to perform a specific exercise in the circuit, he must personally message the Host to obtain an alternate exercise exclusively for himself. Individual substitutions shall not be posted in the main group.</li></ul>"
+        },
+        {
+          "id": "9.5",
+          "heading": "Punctuality Standard, Grace Window Penalty & Direct Prize Split",
+          "html": "<ul><li><strong>No Backing Out:</strong> Once a Warjisher confirms availability and the date is finalized, he cannot back out.</li><li><strong>Strict \"Workout Floor\" Rule:</strong> Reaching on time means physically stepping onto the workout space/floor on time. Excuses such as \"I was in the parking lot\" or \"I was in the changing room\" shall not count as reaching on time.</li><li><strong>No-Show / &gt;15-Minute Late Penalty:</strong> If a confirmed Warjisher misses the session or reaches the workout space more than 15 minutes late due to any reason (except a pre-informed emergency), he shall pay an immediate fine of <strong>₹500</strong>.</li><li><strong>15-Minute Grace Window (\"Last Man In\" Penalty):</strong> Within the 15-minute grace window after the scheduled start time, the last confirmed Warjisher to arrive on the workout floor shall also pay a <strong>₹500</strong> fine and shall not be entitled to any prize money; Warjishers arriving together at that latest time each pay. Confirmed Warjishers who never arrive are no-shows under the preceding bullet and do not affect who is last among those who arrive. (If everyone reaches the workout floor at or before the scheduled start time, no fine applies.)</li><li><strong>Kitty Attendance and the Daily Workout:</strong> A Kitty session attended by a Warjisher and verified under Article 3 satisfies that day's workout requirement. If a confirmed Warjisher neither attends the Kitty session nor completes his own workout that day, <strong>both fines apply</strong>: the Kitty fine of ₹500 under this Article <strong>and</strong> the missed-day fine of ₹500 under Article 4.1.</li><li><strong>Direct Peer Distribution:</strong> Fines collected during a Kitty session shall be distributed equally among all present Warjishers excluding all fine-givers (see Article 6.1 on the Fund). If no present Warjisher is eligible to receive, the amount is carried forward to the next Kitty session's prize pool.</li></ul>"
+        },
+        {
+          "id": "9.6",
+          "heading": "Expense Sharing (Voted-In Kitty Split)",
+          "html": "<p>Any expenses incurred in arranging or hosting the weekly group workout session (such as venue/turf booking fees, equipment rentals, or refreshments) shall be borne equally by all Warjishers who voted/confirmed in for that session — regardless of whether they attended, arrived late, or arrived on time (except in cases of pre-informed genuine emergencies).</p>"
+        },
+        {
+          "id": "9.7",
+          "heading": "Floor Solidarity & Moral Responsibility",
+          "html": "<p>Warjishers who complete their workout earlier than the rest of the group are strongly advised <strong>not to leave the workout floor</strong> (unless facing a personal emergency). While not mandatory, staying on the floor to motivate and push fellow Warjishers is considered every member's <strong>moral responsibility</strong>.</p>"
+        },
+        {
+          "id": "9.8",
+          "heading": "Sunday Kitty Compensatory Rest-Day Rule",
+          "html": "<p>In the event the chosen and finalized Warjish Kitty workout day falls on a <strong>Sunday</strong>, the immediately following <strong>Monday</strong> shall be designated as the <strong>official rest day exclusively for the Warjishers who physically attended that Sunday session</strong> (as they forfeited their standard rest day during that calendar week). Warjishers who merely voted in for the Sunday session but failed to attend shall <strong>not</strong> be entitled to Monday as a rest day and must complete their regular Monday workout.</p>"
+        }
+      ]
+    },
+    {
+      "num": 10,
+      "title": "Conduct, Resignation & Exit",
+      "clauses": [
+        {
+          "id": "10.1",
+          "heading": "Mandatory Roasting",
+          "html": "<p>Any Warjisher who misses a workout, violates verification protocols, misses cut-offs, or delays fine payment shall be subjected to relentless, unfiltered, and heavily foul-mouthed insults from the remaining active Warjishers.</p>"
+        },
+        {
+          "id": "10.2",
+          "heading": "Assumption of Risk & Waiver of Hurt Feelings",
+          "html": "<p>All Warjishers explicitly acknowledge that the foul language used in the group is strictly motivational in intent. Every Warjisher waives any right to take offense, sulk, mute the group, or exit the chat due to verbal abuse, agreeing to accept all insults sportingly.</p>"
+        },
+        {
+          "id": "10.3",
+          "heading": "Voluntary Resignation",
+          "html": "<p>Should any Warjisher lack the willpower to continue and wish to exit the group to escape daily ridicule, he may apply for termination of his membership, provided all outstanding fines are cleared in full.</p>"
+        },
+        {
+          "id": "10.4",
+          "heading": "The Mandatory Exit Ritual",
+          "html": "<p>Before being removed from the WhatsApp group, the departing member must perform the official <strong>Surrender Ritual</strong> in front of the group (in person or via live permanent video): opening both palms, spreading all fingers wide apart, facing both palms directly toward each other, and executing two loud claps (<em>\"clap-clap\"</em>).</p>"
+        },
+        {
+          "id": "10.5",
+          "heading": "Lifetime Ridicule Sentence",
+          "html": "<p>Upon completing the Exit Ritual, the departing member shall be subjected to one final, unrestricted round of group ridicule. Following his exit, he forfeits all claims to the Warjish Fund and remains permanently subject to lifelong mockery by all active Warjishers whenever they meet in the future.</p>"
+        }
+      ]
+    },
+    {
+      "num": 11,
+      "title": "The Committee & Amendments",
+      "clauses": [
+        {
+          "id": "11.1",
+          "heading": "Amendment Authority",
+          "html": "<p>Only the <strong>Committee</strong> (the Commissioners, being one and the same body under Article 1.3) holds the authority to amend any rule of this Constitution.</p>"
+        },
+        {
+          "id": "11.2",
+          "heading": "Notice Before Effect",
+          "html": "<p>The Committee shall formally notify all Warjishers in the Warjish group before any amendment takes effect. No amendment shall bind a Warjisher before that notification.</p>"
+        },
+        {
+          "id": "11.3",
+          "heading": "Effective Date",
+          "html": "<p>Every amendment shall state the date from which it takes effect. Unless the amendment expressly provides otherwise, it applies prospectively from its effective date and does not penalise conduct that complied with the rules in force when it occurred.</p>"
+        }
+      ]
+    },
+    {
+      "num": 12,
+      "title": "The App, Public Record & Official Standing",
+      "clauses": [
+        {
+          "id": "12.1",
+          "heading": "The App as Official Record",
+          "html": "<p>The app and its underlying tracker, together with burpee segment videos submitted under Article 4.4, long-run route records submitted under Article 2.7, and Committee approvals, shall be the official record of check-ins, check-outs, missed days, fines, the Warjish Fund balance and the live leaderboard. In the event of any dispute, that record — including its geo-tagged location and time under Article 3.2 — shall prevail unless the Committee rules otherwise.</p>"
+        },
+        {
+          "id": "12.2",
+          "heading": "Public Standings",
+          "html": "<p>The standings, finances and today's Done/Pending board on the app are <strong>public</strong> and visible to guests. A PIN login under Article 3.6 is required only to record check-in and check-out.</p>"
+        },
+        {
+          "id": "12.3",
+          "heading": "Warjish Anthem",
+          "html": "<p>The Warjish Anthem shall play on a Warjisher's first entry to the app on a device; thereafter, each Warjisher's own play/pause choice shall be remembered on that device.</p>"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "title": "Quick Summary — Short Constitution",
+    "subtitle": "Main points only · ~2 minute read",
+    "note": "Main points only. Full constitution governs in case of any doubt.",
+    "sections": [
+      {
+        "heading": "The basics",
+        "bullets": [
+          "Warjish = 6 workouts a week, <strong>Monday to Saturday</strong>. <strong>Sunday is rest.</strong>",
+          "Every workout needs <strong>app check-in + check-out with geo-tagged photo</strong>. WhatsApp photo alone is not proof.",
+          "<strong>Category A:</strong> 90 minutes. <strong>Category B (under 60 kg):</strong> 60 minutes or 400 calories. Category is decided by the proof you submit.",
+          "Gym session must finish by <strong>8:30 PM cut-off</strong>; check in early enough to complete your full session.",
+          "Login is by your own <strong>PIN</strong>. First PIN set needs the commissioner code. 5 wrong tries = 15-minute lockout. No punch for anyone else."
+        ]
+      },
+      {
+        "heading": "Missed day",
+        "bullets": [
+          "Miss a workout day = <strong>₹500 fine</strong>, and the day counts as missed on the leaderboard.",
+          "<strong>200 burpees</strong> instead: recorded video only (normal speed, no time-lapse, no live call, no tracker/calorie proof), segments any size, app check-in/out mandatory, videos in group before midnight. Burpee day = completed workout, no miss, Sunday rest stays. Once a week at home; travel burpees don&#x27;t use up this allowance.",
+          "<strong>Sunday redemption:</strong> work out on Sunday and the ₹500 is reversed and one missed day is deducted. Until redeemed, the miss counts. If payout day comes before that Sunday, payout standings stand; deduction applies in the next cycle.",
+          "Fine is not paid = no refund/redemption benefit."
+        ]
+      },
+      {
+        "heading": "Long run",
+        "bullets": [
+          "<strong>21 km run</strong> (outdoor/treadmill) = that day&#x27;s workout + <strong>next workout day off</strong>.",
+          "<strong>42 km run</strong> = that day&#x27;s workout + <strong>two workout days off</strong>.",
+          "Once a week only. Saturday 21 km → Sunday is the recovery, no Monday. Saturday 42 km → Sunday + Monday off. Sunday run earns nothing.",
+          "Proof: app check-in/out + GPS route record (distance, duration, pace) in group before midnight."
+        ]
+      },
+      {
+        "heading": "Medical leave",
+        "bullets": [
+          "Committee-approved medical leave: <strong>₹100 per workout day</strong>, max 7 days/₹700 per continuous leave, nothing from day 8 while emergency continues.",
+          "Approved leave is <strong>not a missed day</strong> and does not hurt your leaderboard position."
+        ]
+      },
+      {
+        "heading": "Travel",
+        "bullets": [
+          "Travelling does not excuse the workout: gym/hotel workout with app proof, or 200 burpees under the same video rule.",
+          "Local time of where you are applies."
+        ]
+      },
+      {
+        "heading": "Money",
+        "bullets": [
+          "All fines, joining fees and sick-leave fines go into the <strong>Warjish Fund</strong>.",
+          "Every 2 months the fund is paid to the <strong>Top 5 most regular</strong> members. Ties at the boundary split the money equally.",
+          "Shares are rounded down to the rupee; the leftover <strong>stays in the fund and carries to the next cycle</strong>.",
+          "Rankings and Hawaldar are decided <strong>only by missed days</strong> — fines never break a tie. Bottom-tied members share the Hawaldar title together."
+        ]
+      },
+      {
+        "heading": "New member",
+        "bullets": [
+          "Entry fee is decided by the Commissioners case-by-case, paid into the fund, non-refundable.",
+          "Tracking starts from the <strong>next Monday</strong>, no cherry-picking.",
+          "Joining in the second half of a cycle costs a higher fee; full payout eligibility still applies."
+        ]
+      },
+      {
+        "heading": "Warjish Kitty",
+        "bullets": [
+          "Sunday group session, host rotates. At least <strong>70% confirmations</strong> (rounded down; 11 members = 7) or it doesn&#x27;t happen and nobody is fined.",
+          "Confirmed but no-show or 15+ minutes late = <strong>₹500</strong>. Last man in within grace window also pays ₹500 and gets no prize.",
+          "If you also miss that day&#x27;s workout, <strong>both fines apply</strong> (₹500 + ₹500).",
+          "Attending Kitty counts as that day&#x27;s workout; attendees get Monday rest."
+        ]
+      },
+      {
+        "heading": "Conduct",
+        "bullets": [
+          "Cheating, fake proof or punching for another = Committee action, up to removal.",
+          "Leaving Warjish: no refund of fines or entry fee.",
+          "Committee = Commissioners, one and the same body. Only they can amend the constitution, after notifying the group, with a stated effective date.",
+          "Standings, fund and today board are <strong>public</strong>; PIN is only for punches. The app record is the official record."
+        ]
+      }
+    ]
+  }
+}

@@ -1,16 +1,158 @@
-const CACHE_NAME = "warjish-pwa-v1";
+/**
+ * Warjish Phase 2 service worker.
+ *
+ * - App shell (index.html, styles.css, app.js, constitution.json,
+ *   manifest.json, icons): cached at install, stale-while-revalidate
+ *   afterwards, so the app opens instantly and offline.
+ * - Last standings CSV + last Today JSON: network-first, last good
+ *   response kept for offline viewing (frontend shows last-synced).
+ * - Update prompt: a new worker WAITS instead of taking over. The
+ *   page shows "New version — Refresh"; on tap it posts
+ *   { type: 'SKIP_WAITING' } and reloads on controllerchange.
+ *   Registration snippet: see PWA-README.md.
+ * - Bump WARJISH_SW_VERSION on every release that changes shell
+ *   files; old caches are deleted on activate.
+ * - Only GET is handled. Punches/auth POSTs are never cached or
+ *   intercepted — a punch succeeds only on the server receipt.
+ */
+'use strict';
 
-self.addEventListener("install", (event) => {
-  self.skipWaiting();
-});
+var WARJISH_SW_VERSION = 'v2';
+var SHELL_CACHE = 'warjish-shell-' + WARJISH_SW_VERSION;
+var DATA_CACHE = 'warjish-data-' + WARJISH_SW_VERSION;
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
-});
+var APP_SHELL = [
+  './',
+  'index.html',
+  'styles.css',
+  'app.js',
+  'constitution.json',
+  'manifest.json',
+  'icon.svg'
+];
 
-self.addEventListener("fetch", (event) => {
-  // Always fetch live data (Google Sheets / Apps Script) from the network
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+self.addEventListener('install', function (event) {
+  // Cache each shell file independently: one missing file (e.g.
+  // during staged rollout) must not fail the whole install.
+  // Deliberately NO skipWaiting() here — update prompt owns that.
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then(function (cache) {
+      return Promise.all(APP_SHELL.map(function (url) {
+        return cache.add(url).catch(function () { /* optional */ });
+      }));
+    })
   );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (key) {
+        if (key !== SHELL_CACHE && key !== DATA_CACHE) {
+          return caches.delete(key);
+        }
+        return null;
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('message', function (event) {
+  var data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  } else if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ type: 'VERSION', version: WARJISH_SW_VERSION });
+  }
+});
+
+function isStandingsCsv(url) {
+  return url.hostname === 'docs.google.com' &&
+    url.pathname.indexOf('/spreadsheets/') !== -1 &&
+    url.searchParams.get('output') === 'csv';
+}
+
+function isTodayEndpoint(url) {
+  return url.hostname === 'script.google.com' &&
+    url.searchParams.get('mode') === 'today';
+}
+
+// Cache key without the page's cache-buster (?t=...), so the
+// offline fallback actually hits what was stored online.
+function dataCacheKey(url) {
+  var clean = new URL(url.href);
+  clean.searchParams.delete('t');
+  return clean.href;
+}
+
+function networkFirstData(request) {
+  var key = dataCacheKey(new URL(request.url));
+  return fetch(request).then(function (response) {
+    if (response && response.ok) {
+      var copy = response.clone();
+      caches.open(DATA_CACHE).then(function (cache) {
+        cache.put(key, copy);
+      });
+    }
+    return response;
+  }).catch(function (err) {
+    return caches.match(key).then(function (cached) {
+      if (cached) return cached;
+      throw err;
+    });
+  });
+}
+
+function staleWhileRevalidate(request) {
+  return caches.open(SHELL_CACHE).then(function (cache) {
+    return cache.match(request, { ignoreSearch: true }).then(function (cached) {
+      var network = fetch(request).then(function (response) {
+        if (response && response.ok) cache.put(request, response.clone());
+        return response;
+      }).catch(function (err) {
+        if (cached) return cached;
+        throw err;
+      });
+      return cached || network;
+    });
+  });
+}
+
+self.addEventListener('fetch', function (event) {
+  var request = event.request;
+  if (request.method !== 'GET') return; // punches/auth: untouched
+
+  var url;
+  try { url = new URL(request.url); } catch (err) { return; }
+
+  // Live data: fresh when online, last good copy when offline.
+  if (isStandingsCsv(url) || isTodayEndpoint(url)) {
+    event.respondWith(networkFirstData(request));
+    return;
+  }
+
+  // Page navigations: network-first so a new release is seen
+  // promptly, cached shell when offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response && response.ok) {
+          var copy = response.clone();
+          caches.open(SHELL_CACHE).then(function (cache) {
+            cache.put('index.html', copy);
+          });
+        }
+        return response;
+      }).catch(function () {
+        return caches.match('index.html', { ignoreSearch: true });
+      })
+    );
+    return;
+  }
+
+  // Same-origin static shell assets.
+  if (url.origin === self.location.origin) {
+    event.respondWith(staleWhileRevalidate(request));
+  }
+  // Everything else (meme embed, anthem, images): default network.
 });

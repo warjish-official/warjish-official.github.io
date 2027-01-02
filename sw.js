@@ -17,7 +17,7 @@
  */
 'use strict';
 
-var WARJISH_SW_VERSION = 'v6';
+var WARJISH_SW_VERSION = 'v7';
 var SHELL_CACHE = 'warjish-shell-' + WARJISH_SW_VERSION;
 var DATA_CACHE = 'warjish-data-' + WARJISH_SW_VERSION;
 
@@ -75,6 +75,11 @@ function isStandingsCsv(url) {
     url.searchParams.get('output') === 'csv';
 }
 
+function isConstitutionJson(url) {
+  return url.origin === self.location.origin &&
+    /\/constitution\.json$/.test(url.pathname);
+}
+
 function isTodayEndpoint(url) {
   return url.hostname === 'script.google.com' &&
     url.searchParams.get('mode') === 'today';
@@ -128,8 +133,10 @@ self.addEventListener('fetch', function (event) {
   var url;
   try { url = new URL(request.url); } catch (err) { return; }
 
-  // Live data: fresh when online, last good copy when offline.
-  if (isStandingsCsv(url) || isTodayEndpoint(url)) {
+  // Live data + constitution: fresh when online (constitution
+  // amendments must never wait behind a stale shell cache),
+  // last good copy when offline.
+  if (isStandingsCsv(url) || isTodayEndpoint(url) || isConstitutionJson(url)) {
     event.respondWith(networkFirstData(request));
     return;
   }

@@ -382,7 +382,9 @@
         "bullets": [
           "<strong>21 km run</strong> (outdoor/treadmill) = that day&#x27;s workout + <strong>next workout day off</strong>.",
           "<strong>42 km run</strong> = that day&#x27;s workout + <strong>two workout days off</strong>.",
-          "Once a week only. Saturday 21 km → Sunday is the recovery, no Monday. Saturday 42 km → Sunday + Monday off. Sunday long run: if all six Mon–Sat workouts that week were completed, Sunday 21 km → Monday off, Sunday 42 km → Monday + Tuesday off. If any Mon–Sat day was skipped, Sunday run earns no day off — it can only redeem one missed day (fine reversed, miss deducted).",
+          "Once a week only. Saturday 21 km → Sunday is the recovery, no Monday. Saturday 42 km → Sunday + Monday off.",
+        "<strong>Sunday long run:</strong> if all six Mon–Sat workouts that week were completed, Sunday 21 km → <strong>Monday off</strong>, Sunday 42 km → <strong>Monday + Tuesday off</strong>.",
+        "If any Mon–Sat day was skipped that week, a Sunday long run gives <strong>no day off</strong> — it can only redeem one missed day (fine reversed, miss deducted).",
           "Proof: app check-in/out + GPS route record (distance, duration, pace) in group before midnight."
         ]
       },

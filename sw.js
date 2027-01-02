@@ -2,14 +2,14 @@
  * Warjish Phase 2 service worker.
  *
  * - App shell (index.html, styles.css, app.js, constitution.json,
- *   manifest.json, icons): cached at install, stale-while-revalidate
- *   afterwards, so the app opens instantly and offline.
+ *   manifest.json, icons): cached at install, network-first
+ *   afterwards with cache as offline fallback.
  * - Last standings CSV + last Today JSON: network-first, last good
  *   response kept for offline viewing (frontend shows last-synced).
- * - Update prompt: a new worker WAITS instead of taking over. The
- *   page shows "New version — Refresh"; on tap it posts
- *   { type: 'SKIP_WAITING' } and reloads on controllerchange.
- *   Registration snippet: see PWA-README.md.
+ * - Updates take over IMMEDIATELY: install calls skipWaiting(),
+ *   activate claims clients and deletes old caches; the page
+ *   reloads once on controllerchange. (v13: the old wait-for-tap
+ *   prompt left members running stale app.js for hours.)
  * - Bump WARJISH_SW_VERSION on every release that changes shell
  *   files; old caches are deleted on activate.
  * - Only GET is handled. Punches/auth POSTs are never cached or
@@ -17,7 +17,7 @@
  */
 'use strict';
 
-var WARJISH_SW_VERSION = 'v12';
+var WARJISH_SW_VERSION = 'v13';
 var SHELL_CACHE = 'warjish-shell-' + WARJISH_SW_VERSION;
 var DATA_CACHE = 'warjish-data-' + WARJISH_SW_VERSION;
 
@@ -37,7 +37,8 @@ var APP_SHELL = [
 self.addEventListener('install', function (event) {
   // Cache each shell file independently: one missing file (e.g.
   // during staged rollout) must not fail the whole install.
-  // Deliberately NO skipWaiting() here — update prompt owns that.
+  // Take over immediately; never wait for a user tap.
+  self.skipWaiting();
   event.waitUntil(
     caches.open(SHELL_CACHE).then(function (cache) {
       return Promise.all(APP_SHELL.map(function (url) {
@@ -111,17 +112,22 @@ function networkFirstData(request) {
   });
 }
 
-function staleWhileRevalidate(request) {
-  return caches.open(SHELL_CACHE).then(function (cache) {
-    return cache.match(request, { ignoreSearch: true }).then(function (cached) {
-      var network = fetch(request).then(function (response) {
-        if (response && response.ok) cache.put(request, response.clone());
-        return response;
-      }).catch(function (err) {
-        if (cached) return cached;
-        throw err;
+function networkFirstShell(request) {
+  // Network-first: a new release's app.js/styles.css must never be
+  // served stale from cache (ignoreSearch stale-while-revalidate
+  // did exactly that). Cache is offline fallback only.
+  return fetch(request).then(function (response) {
+    if (response && response.ok) {
+      var copy = response.clone();
+      caches.open(SHELL_CACHE).then(function (cache) {
+        cache.put(request, copy);
       });
-      return cached || network;
+    }
+    return response;
+  }).catch(function (err) {
+    return caches.match(request, { ignoreSearch: true }).then(function (cached) {
+      if (cached) return cached;
+      throw err;
     });
   });
 }
@@ -162,7 +168,7 @@ self.addEventListener('fetch', function (event) {
 
   // Same-origin static shell assets.
   if (url.origin === self.location.origin) {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(networkFirstShell(request));
   }
   // Everything else (meme embed, anthem, images): default network.
 });

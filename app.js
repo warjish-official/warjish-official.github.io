@@ -1331,28 +1331,37 @@ if (typeof document !== "undefined") {
   renderQueue();
 }
 
-/* PWA: register service worker + update prompt (no-op on file:// preview) */
+/* PWA: service worker with immediate takeover (no-op on file://).
+   New versions skipWaiting + claim clients; page reloads once on
+   controllerchange. No wait-for-tap prompt — that left members on
+   stale code. */
 (function registerServiceWorker() {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-  navigator.serviceWorker.register("sw.js").then(function (reg) {
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+    function checkUpdate() { reg.update().catch(function () {}); }
+    checkUpdate();
+    if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
     reg.addEventListener("updatefound", function () {
       var worker = reg.installing;
       if (!worker) return;
       worker.addEventListener("statechange", function () {
         if (worker.state === "installed" && navigator.serviceWorker.controller) {
-          var bar = document.createElement("div");
-          bar.className = "preview-banner";
-          bar.innerHTML = "<strong>New version available.</strong> <button type=\"button\">Refresh</button>";
-          bar.querySelector("button").addEventListener("click", function () {
-            worker.postMessage({ type: "SKIP_WAITING" });
-          });
-          document.body.prepend(bar);
+          worker.postMessage({ type: "SKIP_WAITING" });
         }
       });
     });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") checkUpdate();
+    });
+    setInterval(checkUpdate, 15 * 60 * 1000);
   }).catch(function () { /* offline/PWA is progressive enhancement */ });
-  var reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", function () {
-    if (!reloaded) { reloaded = true; window.location.reload(); }
+    if (!hadController) return; // first install: no reload needed
+    try {
+      if (sessionStorage.getItem("warjish_sw_reloaded")) return;
+      sessionStorage.setItem("warjish_sw_reloaded", "1");
+    } catch (e) { /* private mode: reload once anyway below */ }
+    window.location.reload();
   });
 })();

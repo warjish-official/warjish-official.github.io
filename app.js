@@ -866,6 +866,11 @@ if (typeof document !== "undefined") {
         try { await idb("readwrite", (s) => s.delete(key)); }
         catch (e) { lsSave(lsAll().filter((x) => x.idempotencyKey !== key)); }
       },
+      async clearAll() {
+        /* Clear BOTH stores: older builds may have items in either. */
+        try { await idb("readwrite", (s) => s.clear()); } catch (e) {}
+        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+      },
     };
   })();
 
@@ -885,7 +890,22 @@ if (typeof document !== "undefined") {
   }
   const uploadQueue = createUploadQueue(queueStore, sendQueuedPunch);
 
+  /* One-time purge (Akshat, 2 Jan 2027): remove ALL pending uploads
+     queued till now, on every member's device. Runs once per device
+     on first load of this version; the flag makes it one-time only,
+     so uploads queued after the purge retry normally. Login session,
+     remembered member, anthem choice and checked-in state untouched. */
+  const QUEUE_PURGE_FLAG = "warjish_queue_purge_v1";
+  const queuePurgeDone = (async () => {
+    try {
+      if (localStorage.getItem(QUEUE_PURGE_FLAG)) return;
+      await queueStore.clearAll();
+      localStorage.setItem(QUEUE_PURGE_FLAG, "1");
+    } catch (e) { /* storage unavailable: nothing queued can persist */ }
+  })();
+
   async function renderQueue() {
+    await queuePurgeDone;
     const items = await uploadQueue.list().catch(() => []);
     $("uploadQueueBox").hidden = items.length === 0;
     $("uploadQueueList").innerHTML = items.map((it) =>
@@ -1119,7 +1139,7 @@ if (typeof document !== "undefined") {
              in the upload queue with a visible retry (same idempotency
              key, so a lost-response retry cannot double-log). */
           let queued = true;
-          try { await uploadQueue.enqueue({ ...item, lastError: err.message || String(err) }); }
+          try { await queuePurgeDone; await uploadQueue.enqueue({ ...item, lastError: err.message || String(err) }); }
           catch (qErr) { queued = false; }
           statusEl.textContent = queued
             ? "⚠️ Punch server tak confirm nahi hua (" + (err.message || err) + "). Photo is device par save hai — neeche Retry dabao jab net theek ho."

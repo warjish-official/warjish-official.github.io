@@ -561,11 +561,14 @@ if (typeof document !== "undefined") {
      bar with Log out; guest/logged-out = full login dialog expanded. */
   function syncLoginCard() {
     const auth = getAuthMember();
-    $("loginCard").classList.toggle("shrunk", !!auth);
-    $("logoutBtn").hidden = !auth;
-    $("loginForm").inert = !!auth;
-    $("loginForm").setAttribute("aria-hidden", auth ? "true" : "false");
-    $("greeting").textContent = auth
+    /* Null-safe: a stale cached index.html (service worker) must never
+       throw here and leave the punch buttons disabled. */
+    const card = $("loginCard"), out = $("logoutBtn"),
+          form = $("loginForm"), greet = $("greeting");
+    if (card) card.classList.toggle("shrunk", !!auth);
+    if (out) out.hidden = !auth;
+    if (form) { form.inert = !!auth; form.setAttribute("aria-hidden", auth ? "true" : "false"); }
+    if (greet) greet.textContent = auth
       ? "🙏 Namaste, " + auth
       : "Namaste, Warjisher 💪";
   }
@@ -805,6 +808,7 @@ if (typeof document !== "undefined") {
 
   /* ---------- punch flow (photo + GPS, as live site) ---------- */
   let pendingMode = "checkin", pendingCoords = null, pendingFile = null, pendingInput = null;
+  let gpsFailed = false; // GPS request already failed/timed out for this punch
 
   function startPunch(mode) {
     const member = getAuthMember();
@@ -828,7 +832,8 @@ if (typeof document !== "undefined") {
       $("punchStatus").textContent = "⚠️ GPS is not supported on this browser.";
       return;
     }
-    pendingMode = mode; pendingCoords = null; pendingFile = null;
+    pendingMode = mode; pendingCoords = null; pendingFile = null; gpsFailed = false;
+    $("gpsRetryBtn").hidden = true;
     $("receipt").hidden = true;
     $("punchStatus").textContent = mode === "checkout"
       ? "📍 Locking GPS... choose your check-out photo / tracker screenshot."
@@ -842,7 +847,10 @@ if (typeof document !== "undefined") {
       },
       () => {
         /* GPS failure: photo is preserved for Retry GPS (warn-only policy
-           covers weak accuracy; no lock at all still needs a retry). */
+           covers weak accuracy; no lock at all still needs a retry).
+           Remember the failure: it often fires while the camera/gallery
+           is still open, before any photo exists. */
+        gpsFailed = true;
         if (pendingFile) {
           $("punchStatus").textContent = "⚠️ GPS could not lock. Your photo is saved — allow Location access, then tap Retry GPS.";
           $("gpsRetryBtn").hidden = false;
@@ -862,7 +870,24 @@ if (typeof document !== "undefined") {
     if (!file) return;
     if (!pendingCoords) {
       pendingFile = file; pendingInput = event.target;
-      $("punchStatus").textContent = "📍 Photo ready. Waiting for GPS lock...";
+      if (gpsFailed) {
+        /* GPS already failed while camera/gallery was open — do not
+           wait forever for a lock that is never coming. Retry fresh
+           now that the member is back on the page. */
+        $("punchStatus").textContent = "📍 Photo ready. GPS lock kar raha hoon...";
+        $("gpsRetryBtn").hidden = false;
+        retryGpsWithPhoto();
+      } else {
+        $("punchStatus").textContent = "📍 Photo ready. Waiting for GPS lock...";
+        /* Safety net: if GPS neither locks nor errors, surface the
+           retry instead of hanging on "Waiting for GPS" forever. */
+        setTimeout(() => {
+          if (pendingFile && !pendingCoords) {
+            $("gpsRetryBtn").hidden = false;
+            $("punchStatus").textContent = "⚠️ GPS abhi lock nahi hua. Photo saved hai — Retry GPS dabao.";
+          }
+        }, 22000);
+      }
       return;
     }
     processPhoto(file, event.target);
@@ -870,7 +895,7 @@ if (typeof document !== "undefined") {
   $("liveCameraInput").addEventListener("change", handlePhoto);
   $("checkoutGalleryInput").addEventListener("change", handlePhoto);
 
-  $("gpsRetryBtn").addEventListener("click", () => {
+  function retryGpsWithPhoto() {
     if (!pendingFile) { $("gpsRetryBtn").hidden = true; return; }
     if (!navigator.geolocation) {
       $("punchStatus").textContent = "⚠️ GPS is not supported on this browser."; return;
@@ -879,6 +904,7 @@ if (typeof document !== "undefined") {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         pendingCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
+        gpsFailed = false;
         $("gpsRetryBtn").hidden = true;
         const f = pendingFile, inp = pendingInput; pendingFile = null;
         processPhoto(f, inp);
@@ -886,7 +912,8 @@ if (typeof document !== "undefined") {
       () => { $("punchStatus").textContent = "⚠️ GPS still could not lock. Photo kept — check Location permission and tap Retry GPS again."; },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
-  });
+  }
+  $("gpsRetryBtn").addEventListener("click", retryGpsWithPhoto);
 
   function processPhoto(file, inputEl) {
     const mode = pendingMode, isCheckout = mode === "checkout";
